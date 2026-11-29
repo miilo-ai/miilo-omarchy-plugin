@@ -13,13 +13,14 @@ ItemDelegate {
     required property var theme
     property bool expanded: false
     readonly property bool supported: agent.observationSupported === true
+    readonly property string detectionLabel: agent.commandFound === true ? "Command found" : agent.configFound === true ? "Config found" : "Local setup found"
     readonly property var locations: agent.locations || []
     Layout.fillWidth: true
     Layout.minimumWidth: 0
     implicitHeight: theme.typography.controlHeight(contentItem.implicitHeight, topPadding + bottomPadding)
     leftPadding: 8; rightPadding: 8; topPadding: 2.4; bottomPadding: 2.4
     activeFocusOnTab: true
-    Accessible.name: agent.name + ". " + (supported ? "Sessions can be reviewed" : "Detected only") + ". " + (expanded ? "Hide locations" : "Show locations")
+    Accessible.name: agent.name + ". " + detectionLabel + ". Sign-in is not checked. " + (expanded ? "Hide details" : "Show details")
     onClicked: expanded = !expanded
     function displayPath(path) {
         var home = Quickshell.env("HOME") || "";
@@ -77,8 +78,8 @@ ItemDelegate {
                         Layout.alignment: Qt.AlignVCenter
                         verticalAlignment: Text.AlignVCenter
                         role: "label"
-                        text: root.supported ? "Review available" : "Detected only"
-                        color: root.widget.ink(root.supported ? "accent" : "muted")
+                        text: root.detectionLabel
+                        color: root.widget.ink("muted")
                     }
                 }
             }
@@ -103,9 +104,9 @@ ItemDelegate {
         }
         Miilo.TypeText {
             typography: root.theme.typography
-            visible: root.expanded && !root.supported
+            visible: root.expanded
             Layout.fillWidth: true; Layout.leftMargin: 46
-            text: "Observation is not available for this agent yet."
+            text: root.supported ? "Sessions can be reviewed. Sign-in is not checked." : "Observation is not available for this agent yet. Sign-in is not checked."
             role: "small"
             color: root.widget.ink("muted")
         }

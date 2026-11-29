@@ -10,6 +10,14 @@ ColumnLayout {
     required property var theme
     Layout.fillWidth: true
     spacing: 6
+    Miilo.TypeText {
+        typography: view.theme.typography
+        Layout.fillWidth: true
+        text: "Found on this computer. Detection does not connect an account or select its sessions."
+        color: view.widget.ink("muted")
+        role: "small"
+        wrapMode: Text.WordWrap
+    }
     Repeater {
         model: view.controller.agents
         delegate: AgentSetupRow {
