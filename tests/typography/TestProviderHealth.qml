@@ -34,6 +34,15 @@ Item {
         }
         return null;
     }
+    function paintedRobot(item) {
+        if (typeof item.inViewport === "function" && item.node && item.node.kind === "Canvas"
+                && item.node.p.height > 25 && item.node.p.width === item.node.p.height && !item.node.p.fill) return item;
+        for (const child of item.children || []) {
+            const found = paintedRobot(child);
+            if (found) return found;
+        }
+        return null;
+    }
     TestCase {
         name: "ProviderHealth"
         when: root.source !== ""
@@ -49,6 +58,7 @@ Item {
             ];
         }
         function test_rendered_health(data) {
+            subject.active = false;
             const provider = {id:"fixture", name:"Example system"};
             if (data.health !== undefined) provider.health = data.health;
             const fixture = {configured:true, errors:[], snapshot:{providers:[provider],
@@ -57,7 +67,8 @@ Item {
             subject.stateRead = true;
             subject.persisted = {observatoryView:"orbit", robotMotion:"off"};
             subject.sourceText = root.source.replace(/source feed = cmd\([^\n]+/, "state feed = " + JSON.stringify({ok:true, out:JSON.stringify(fixture), code:0, err:""}));
-            subject.load(); subject.openScreen(); wait(150);
+            subject.load(); subject.openScreen(); subject.active = true; wait(150);
+            tryVerify(() => { const canvas = root.paintedRobot(root); return canvas && !canvas.dirty; }, 1500, "Native robot canvas must actually paint");
             const face = root.robot(subject.screenTree);
             verify(face, "Actual provider robot must render");
             const lines = face.draw(face.p.width, face.p.height).filter(op => op.op === "line" && Math.abs(op.args[0]-op.args[2]) > .01 && Math.abs(op.args[1]-op.args[3]) > .01);
