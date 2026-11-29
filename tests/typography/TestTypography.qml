@@ -176,6 +176,16 @@ Item {
             typeSystem.profile = "phone";
             tryVerify(() => row.implicitHeight >= typeSystem.touchTarget);
         }
+        function test_setup_distinguishes_command_and_config_without_account_claims() {
+            var row = findChild(importer,"setupRow"); verify(row);
+            var original = row.agent;
+            row.agent = {name:"Synthetic agent",commandFound:true,configFound:true,observationSupported:true};
+            compare(findChild(row,"setupStatusLabel").text,"Command found");
+            verify(row.Accessible.name.includes("Sign-in is not checked"));
+            row.agent = {name:"Synthetic agent",commandFound:false,configFound:true,observationSupported:true};
+            compare(findChild(row,"setupStatusLabel").text,"Config found");
+            row.agent = original;
+        }
         function test_group_rows_have_centered_robots_right_checks_and_indented_sessions() {
             importer.width = 900;
             importer.controller.mode = "review";
