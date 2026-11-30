@@ -37,6 +37,21 @@ Item {
             controller.stale=true;verify(!accept.enabled);controller.stale=false;
             verify(panel.height>0);compare(panel.theme.surface,theme.surface);
         }
+        function test_manual_status_and_handoff_need_explicit_confirmation() {
+            const original = controller.items;
+            const task = JSON.parse(JSON.stringify(original[0]));
+            task.extensions["io.miilo.intake.work"] = {version:1,owner:"manual",sourceStatus:"In Review <b>literal</b>",sourceCategory:"in_progress",linksStatus:"available",links:[]};
+            task.actions = [{id:"intake.handle",available:true,risk:"bounded",confirmation:"explicit"},{id:"intake.release",available:true,risk:"bounded",confirmation:"explicit"},{id:"intake.handoff",available:true,risk:"bounded",confirmation:"explicit"},{id:"intake.accept",available:false,risk:"bounded",confirmation:"explicit",unavailableReason:"Use handoff"}];
+            controller.items = [task]; controller.chosen = "";
+            wait(20);
+            const handoff = findChild(panel,"intakeHandoff");verify(handoff !== null);verify(handoff.visible);
+            mouseClick(handoff);compare(controller.chosen,"");
+            const confirm = findChild(panel,"intakeConfirmHandoff");verify(confirm !== null);verify(confirm.visible);
+            mouseClick(confirm);compare(controller.chosen,"handoff");
+            controller.chosen = "";
+            const release = findChild(panel,"intakeRelease");verify(release.visible);mouseClick(release);compare(controller.chosen,"release");
+            controller.items = original;wait(10);
+        }
         function test_controller_configuration_loads_without_starting_capture() {
             if (Quickshell.env("MIILO_INTAKE_PERSIST_CHECK") === "1") compare(actualController.socketFile,"/example/intake.sock");
             actualController.transport="socket";actualController.socketFile="/example/intake.sock";

@@ -43,3 +43,21 @@ test('strong confirmations and unsupported required inputs remain disabled',()=>
   }
   const value=structuredClone(item);value.extensions['io.miilo.intake'].synchronization='failed';assert.equal(api.label(value),'Source update failed');
  });
+
+test('manual ownership is distinct from source activity and preserves bounded link input',()=>{
+ const one=structuredClone(item);
+ one.extensions['io.miilo.intake.work']={version:1,owner:'manual',sourceStatus:'In Review',sourceCategory:'in_progress',linksStatus:'available',links:[]};
+ one.actions=[{id:'intake.handle',risk:'bounded',confirmation:'explicit',available:true},{id:'intake.handoff',risk:'bounded',confirmation:'explicit',available:true},{id:'intake.release',risk:'bounded',confirmation:'explicit',available:true}];
+ assert.equal(api.label(one),'You’re handling this');
+ assert.equal(api.resolve("I'm handling TASK-1",[one]).action,'handle');
+ assert.equal(api.resolve('hand TASK-1 to factory',[one]).action,'handoff');
+ assert.equal(api.resolve('release TASK-1',[one]).action,'release');
+ assert.equal(api.resolve('do not hand TASK-1 to factory',[one]).handled,false);
+ const args=Array.from(api.command(one,'handle','req','now','', 'https://github.com/example/app/pull/42'));
+ assert.deepEqual(args.slice(-2),['--work-url','https://github.com/example/app/pull/42']);
+ assert.throws(()=>api.command(one,'handle','req','now','', 'https://user:secret@example.com/pull/42'));
+ one.extensions['io.miilo.intake.work'].owner='unclaimed';
+ assert.equal(api.label(one),'Needs you');
+ one.extensions['io.miilo.intake.work'].version=2;
+ assert.equal(api.workContext(one),null);
+});
