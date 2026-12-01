@@ -57,19 +57,19 @@ Item {
         let count = 0;
         for (const item of items) {
             const details = Intake.details(item);
-            if (!details || details.decision !== "pending") continue;
+            if (!details || details.decision !== "pending" || (Intake.workContext(item) || {}).owner === "manual") continue;
             const key = JSON.stringify([root.transport,root.socketFile,root.endpoint,item.providerId,item.id,item.revision]);
             if (!seen.includes(key)) { seen.push(key); count++; }
         }
         config.seen = JSON.stringify(seen.slice(-256));
         if (count) tasksArrived(count);
     }
-    function decide(item, action, method) {
+    function decide(item, action, method, workUrl) {
         if (busy || stale) return;
         const now = new Date();
         const id = "native-intake-" + now.getTime() + "-" + (++serial) + "-" + Math.floor(Math.random() * 1000000000);
         try {
-            commandArguments = Intake.command(item, action, id, now.toISOString(), new Date(now.getTime() + 4 * 3600000).toISOString());
+            commandArguments = Intake.command(item, action, id, now.toISOString(), new Date(now.getTime() + 4 * 3600000).toISOString(), workUrl);
             commandArguments = commandArguments.concat(["--method", method === "voice" ? "voice" : "manual"]);
             retryArguments = commandArguments.slice(); mutating = true; error = ""; process.requestGeneration = connectionGeneration; process.running = true;
         } catch (_) { error = "Action unavailable. Refresh the inbox."; }

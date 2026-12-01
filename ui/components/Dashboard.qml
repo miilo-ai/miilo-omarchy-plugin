@@ -59,7 +59,7 @@ FloatingWindow {
                 voiceSession: chatPanel.handsFree
                 voiceOutputPhase: chatPanel.playbackPhase
                 voiceReady: chatPanel.ready
-                onInboxRequested: { root.showingSettings = false; root.showingInbox = !root.showingInbox }
+                onInboxRequested: { root.showingSettings = false; root.showingInbox = !root.showingInbox; if (root.showingInbox) intake.refresh() }
                 onLocalRequested: root.showSessions()
                 onRemoteRequested: root.showSettings("systems")
                 onRefreshRequested: root.observationFeed?root.observationFeed.refresh():surface.widget.refresh()
