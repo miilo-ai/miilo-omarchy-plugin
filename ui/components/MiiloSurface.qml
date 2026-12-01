@@ -128,6 +128,17 @@ Item {
             : (Quickshell.env("XDG_STATE_HOME") || home + "/.local/state") + "/miilo/widgets"
     }
     Rectangle { anchors.fill: parent; visible:root.paintBackground; color:root.interactionTheme?root.interactionTheme.surface:widget.ink("background") }
+    // Owned by this surface: cancelled automatically if a reload destroys it.
+    Timer {
+        id: programReady
+        interval: 0
+        onTriggered: {
+            if (!widget.program || !widget.instance) return;
+            if (root.expanded) widget.openScreen();
+            root.connectFeed();
+            root.setViewState("nativeControls", root.nativeControls);
+        }
+    }
     Owl.OwlWidget {
         id: widget
         anchors.fill: parent
@@ -148,7 +159,7 @@ Item {
         screenHeight: Math.max(1, height)
         onScreenRequested: root.expanded = true
         onScreenClosed: root.expanded = false
-        onProgramChanged: {if (program && root.expanded) Qt.callLater(openScreen);Qt.callLater(root.connectFeed);Qt.callLater(()=>root.setViewState("nativeControls",root.nativeControls));}
+        onProgramChanged: { if (program) programReady.restart(); else programReady.stop(); }
     }
     TapHandler {
         enabled: !root.expanded && !!(widget.tree && widget.tree.onTap)

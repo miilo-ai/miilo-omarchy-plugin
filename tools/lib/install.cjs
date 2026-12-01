@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {execFileSync}=require('node:child_process');
 const {exists,noLinks,files,safeFile,digest,atomicCopy}=require('./files.cjs');
+const {stage}=require('./publish.cjs');
 function manifestVersion(file,section) {
   const source=fs.readFileSync(file,'utf8'),start=source.indexOf('['+section+']');
   if(start<0)throw Error('Missing manifest section: '+section);
@@ -31,6 +32,8 @@ function install(root,args) {
   if(args.monitor){noLinks(path.join(args.binDir,'miilo-live-monitor'));}
   if(args.cli)binaries.push(['miilo',args.cli]);
   if(args.installBinaries)for(const [name]of binaries)noLinks(path.join(args.binDir,name));
+  const git=args.gitMetadata||((...gitArgs)=>execFileSync('git',['-C',root,...gitArgs],{encoding:'utf8',timeout:10000}).trim());
+  const sourceCommit=git('rev-parse','HEAD'),sourceDirty=Boolean(git('status','--porcelain'));
   fs.mkdirSync(args.stateDir,{recursive:true});
   const backup=fs.mkdtempSync(path.join(args.stateDir,'native-'));fs.chmodSync(backup,0o700);
   console.log('Backup: '+backup);
@@ -38,16 +41,16 @@ function install(root,args) {
   if(args.installBinaries)for(const [name]of binaries)if(exists(path.join(args.binDir,name)))fs.copyFileSync(path.join(args.binDir,name),path.join(backup,name));
   if(args.voice&&exists(path.join(args.binDir,'miilo-voice-session')))fs.copyFileSync(path.join(args.binDir,'miilo-voice-session'),path.join(backup,'miilo-voice-session'));
   if(args.monitor&&exists(path.join(args.binDir,'miilo-live-monitor')))fs.copyFileSync(path.join(args.binDir,'miilo-live-monitor'),path.join(backup,'miilo-live-monitor'));
-  fs.mkdirSync(target,{recursive:true});
-  // The entry manifest is last so its UI exists before switching the entry point.
-  for(const relative of managed)atomicCopy(path.join(root,relative),path.join(target,relative));
-  if(args.installBinaries)for(const [name,source]of binaries)atomicCopy(source,path.join(args.binDir,name),true);
-  if(args.monitor){atomicCopy(args.monitor,path.join(args.binDir,'miilo-live-monitor'),true);if(digest(args.monitor)!==digest(path.join(args.binDir,'miilo-live-monitor')))throw Error('Monitor checksum mismatch');}
-  if(args.voice){atomicCopy(args.voice,path.join(args.binDir,'miilo-voice-session'),true);if(digest(args.voice)!==digest(path.join(args.binDir,'miilo-voice-session')))throw Error('Voice helper checksum mismatch');}
+  const staged=stage(root,target,managed);
+  try {
+    if(args.installBinaries)for(const [name,source]of binaries)atomicCopy(source,path.join(args.binDir,name),true);
+    if(args.monitor){atomicCopy(args.monitor,path.join(args.binDir,'miilo-live-monitor'),true);if(digest(args.monitor)!==digest(path.join(args.binDir,'miilo-live-monitor')))throw Error('Monitor checksum mismatch');}
+    if(args.voice){atomicCopy(args.voice,path.join(args.binDir,'miilo-voice-session'),true);if(digest(args.voice)!==digest(path.join(args.binDir,'miilo-voice-session')))throw Error('Voice helper checksum mismatch');}
+    staged.publish();
+  }finally{staged.cleanup();}
   for(const relative of managed)if(digest(path.join(target,relative))!==digest(path.join(root,relative)))throw Error('Installed file mismatch: '+relative);
   if(args.installBinaries)for(const [name,source]of binaries)if(digest(path.join(args.binDir,name))!==digest(source))throw Error('Installed binary mismatch: '+name);
-  const git=args.gitMetadata||((...gitArgs)=>execFileSync('git',['-C',root,...gitArgs],{encoding:'utf8',timeout:10000}).trim());
-  const evidence={plugin:'io.miilo.bar',sourceCommit:git('rev-parse','HEAD'),sourceDirty:Boolean(git('status','--porcelain')),files:Object.fromEntries(managed.map(name=>[name,digest(path.join(root,name))])),binaries:Object.fromEntries(binaries.concat(args.voice?[['miilo-voice-session',args.voice]]:[]).map(([name,source])=>[name,digest(source)]))};
+  const evidence={plugin:'io.miilo.bar',sourceCommit,sourceDirty,files:Object.fromEntries(managed.map(name=>[name,digest(path.join(root,name))])),binaries:Object.fromEntries(binaries.concat(args.voice?[['miilo-voice-session',args.voice]]:[]).map(([name,source])=>[name,digest(source)]))};
   fs.writeFileSync(path.join(backup,'installed.json'),JSON.stringify(evidence,null,2)+'\n',{mode:0o600});
   console.log('Installed canonical native io.miilo.bar; legacy UI and observation data preserved.');
   return backup;
