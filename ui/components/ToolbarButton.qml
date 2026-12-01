@@ -8,6 +8,7 @@ ToolButton {
     required property string label
     property bool circular: false
     property bool selected: false
+    property bool emphasized: false
     implicitWidth: theme.typography.profile==="phone"?48:theme.controlHeight
     implicitHeight: implicitWidth
     padding: 5
@@ -47,7 +48,7 @@ ToolButton {
         id: icon
         onPaint: {
             var c = getContext("2d"); c.reset();
-            c.strokeStyle = control.enabled ? control.theme.foreground : control.theme.border;
+            c.strokeStyle = control.enabled ? (control.emphasized ? control.theme.accent : control.theme.foreground) : control.theme.border;
             c.lineWidth = 1.4; c.lineCap = "round"; c.lineJoin = "round";
             c.save(); c.scale(width / 16, height / 16); c.beginPath();
             if (control.kind === "add") {
@@ -69,6 +70,18 @@ ToolButton {
                     if (tooth === 0) c.moveTo(x, y); else c.lineTo(x, y);
                 }
                 c.closePath(); c.moveTo(10, 8); c.arc(8, 8, 2, 0, Math.PI * 2);
+            } else if (control.kind === "open") {
+                c.moveTo(7, 3); c.lineTo(3, 3); c.lineTo(3, 13); c.lineTo(13, 13); c.lineTo(13, 9);
+                c.moveTo(9, 2); c.lineTo(14, 2); c.lineTo(14, 7); c.moveTo(14, 2); c.lineTo(7, 9);
+            } else if (control.kind === "accept") {
+                c.moveTo(3, 8); c.lineTo(6.5, 11.5); c.lineTo(13, 4.5);
+            } else if (control.kind === "handoff") {
+                c.moveTo(2, 8); c.lineTo(12, 8); c.moveTo(8, 4); c.lineTo(12, 8); c.lineTo(8, 12); c.moveTo(14, 3); c.lineTo(14, 13);
+            } else if (control.kind === "more") {
+                for (var dot = 4; dot <= 12; dot += 4) {
+                    c.moveTo(9, dot); c.arc(8, dot, 1, 0, Math.PI * 2);
+                }
+                c.fillStyle = c.strokeStyle; c.fill();
             } else if (control.kind === "refresh") {
                 c.arc(8, 8, 5, -0.6, 4.6); c.moveTo(13, 2); c.lineTo(13, 6); c.lineTo(9, 6);
             } else {
@@ -76,7 +89,7 @@ ToolButton {
             }
             c.stroke(); c.restore();
         }
-        Connections { target: control.theme; function onForegroundChanged() { icon.requestPaint() } }
-        Connections { target: control; function onEnabledChanged() { icon.requestPaint() } }
+        Connections { target: control.theme; function onForegroundChanged() { icon.requestPaint() } function onAccentChanged() { icon.requestPaint() } function onBorderChanged() { icon.requestPaint() } }
+        Connections { target: control; function onEnabledChanged() { icon.requestPaint() } function onEmphasizedChanged() { icon.requestPaint() } }
     }
 }

@@ -10,6 +10,7 @@ RowLayout {
     property var voiceSession: null
     property string voiceOutputPhase: ""
     property bool voiceReady: false
+    signal overviewRequested()
     signal inboxRequested()
     signal localRequested()
     signal remoteRequested()
@@ -79,6 +80,7 @@ RowLayout {
             MenuItem { text: "Workers"; checkable:true;autoExclusive:true;checked:root.activeSection === "workers"; onTriggered: root.settingsRequested("workers") }
             MenuItem { text: "About"; checkable: true; autoExclusive: true; checked: root.activeSection === "about"; onTriggered: root.settingsRequested("about") }
             MenuItem { text: "Notifications"; checkable: true; autoExclusive: true; checked: root.activeSection === "notifications"; onTriggered: root.settingsRequested("notifications") }
+            MenuItem { text: "Overview"; onTriggered: root.overviewRequested() }
         }
     }
     function focusAdd() { addButton.forceActiveFocus() }

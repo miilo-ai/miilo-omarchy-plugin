@@ -5,9 +5,10 @@ import "../../ui/components" as Miilo
 import "../../ui/components/intake" as Intake
 import "../../vendor/owl" as Owl
 Item {
+    id: fixture
     width: 650; height: 600
     Owl.MiiloTypography { id: typography }
-    QtObject {id: palette; function ink(name) { return name === "background" ? "#18202c" : "#b9d9ff" }}
+    QtObject {id: palette; property color accentColor: "#7aa2f7"; function ink(name) { return name === "accent" ? accentColor : name === "background" ? "#18202c" : "#b9d9ff" }}
     Miilo.InteractionTheme {id:theme;widget:palette;typography:typography}
     QtObject {
         id: controller
@@ -27,10 +28,12 @@ Item {
     }
     Intake.InboxController { id: actualController; active: false }
     Intake.InboxPanel {id:panel;anchors.fill:parent;theme:theme;controller:controller}
+    SignalSpy { id: backSpy; target: panel; signalName: "backRequested" }
     TestCase {
         name: "MiiloInbox"
         when: true
         onCompletedChanged: if (completed) console.log(qtest_results.failCount === 0 ? "MIILO_INBOX_OK" : "MIILO_INBOX_FAILED")
+        function cleanup() { console.log("INBOX_CASE", qtest_results.functionName, qtest_results.failed ? "FAILED" : "passed"); }
         function test_actions_and_stale_state() {
             const accept=findChild(panel,"intakeAccept");verify(accept!==null);verify(accept.enabled);
             mouseClick(accept);compare(controller.chosen,"accept");
@@ -50,8 +53,74 @@ Item {
             const confirm = findChild(panel,"intakeConfirmHandoff");verify(confirm !== null);verify(confirm.visible);
             mouseClick(confirm);compare(controller.chosen,"handoff");
             controller.chosen = "";
+            mouseClick(findChild(panel,"intakeDetails"));
             const release = findChild(panel,"intakeRelease");verify(release.visible);mouseClick(release);compare(controller.chosen,"release");
             controller.items = original;wait(10);
+        }
+        function test_active_queue_and_compact_actions() {
+            const original = controller.items;
+            const active = JSON.parse(JSON.stringify(original[0]));
+            active.nativeUrl = "https://example.invalid/tasks/1";
+            const closed = JSON.parse(JSON.stringify(active));
+            closed.id = "closed"; closed.lifecycle = "complete";
+            controller.items = [closed, active]; wait(20);
+            compare(panel.activeItems.length, 1);
+            const open = findChild(panel,"intakeOpen");
+            const accept = findChild(panel,"intakeAccept");
+            const status = findChild(panel,"intakeStatus");
+            verify(open.visible);verify(accept.visible);
+            compare(open.mapToItem(panel,0,0).y, accept.mapToItem(panel,0,0).y);
+            const title=findChild(panel,"intakeTitle");
+            const badge=findChild(panel,"intakeStatusBadge");
+            compare(badge.parent,title.parent);
+            verify(badge.mapToItem(panel,0,0).x >= title.mapToItem(panel,0,0).x+title.width);
+            compare(open.label,"Open ticket");compare(accept.label,"Accept task");
+            compare(accept.width,theme.controlHeight);verify(accept.emphasized);
+            compare(status.verticalAlignment,Text.AlignVCenter);
+            compare(status.horizontalAlignment,Text.AlignHCenter);
+            compare(status.height,badge.height);compare(status.lineHeight,1);
+            verify(!findChild(panel,"intakeDismiss").visible);
+            mouseClick(findChild(panel,"intakeDetails"));
+            verify(findChild(panel,"intakeDismiss").visible);
+            controller.items = [closed];wait(20);
+            compare(panel.activeItems.length,0);verify(findChild(panel,"intakeEmpty").visible);
+            controller.items=original;wait(20);
+        }
+        function test_attention_badge_follows_live_accent_without_control_padding() {
+            const status=findChild(panel,"intakeStatus");
+            const badge=findChild(panel,"intakeStatusBadge");
+            compare(status.color,theme.accent);compare(badge.color,theme.selectedFill);
+            const original=palette.accentColor;
+            palette.accentColor="#9ece6a";wait(20);
+            compare(status.color,Qt.color("#9ece6a"));compare(badge.color,theme.selectedFill);
+            verify(badge.height<theme.controlHeight);
+            compare(status.height,badge.height);compare(status.verticalAlignment,Text.AlignVCenter);
+            palette.accentColor=original;
+        }
+        function test_inline_inbox_back_button() {
+            backSpy.clear();
+            const back=findChild(panel,"intakeBack");verify(back!==null);verify(back.visible);
+            compare(back.label,"Back to overview");mouseClick(back);compare(backSpy.count,1);
+            const heading=findChild(panel,"intakeHeading");verify(heading!==null);
+            for (const scale of [1, 1.25]) {
+                typography.textScale=scale;wait(20);
+                compare(heading.lineHeight,1);compare(heading.verticalAlignment,Text.AlignVCenter);
+                compare(heading.mapToItem(panel,0,heading.height/2).y,back.mapToItem(panel,0,back.height/2).y);
+                verify(heading.height>=heading.contentHeight);
+            }
+            typography.textScale=1;
+        }
+        function test_actions_remain_inside_narrow_and_wide_rows() {
+            const originalWidth=fixture.width;
+            for (const width of [420, 650, 1000]) {
+                fixture.width=width;wait(30);
+                for (const name of ["intakeAccept","intakeDetails"]) {
+                    const button=findChild(panel,name);
+                    const point=button.mapToItem(panel,0,0);
+                    verify(point.x>=0, name+" starts outside "+width);verify(point.x+button.width<=width+1, name+" ends at "+(point.x+button.width)+" in "+width);
+                }
+            }
+            fixture.width=originalWidth;
         }
         function test_controller_configuration_loads_without_starting_capture() {
             if (Quickshell.env("MIILO_INTAKE_PERSIST_CHECK") === "1") compare(actualController.socketFile,"/example/intake.sock");

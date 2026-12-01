@@ -32,7 +32,13 @@ FloatingWindow {
     readonly property bool applicationFocused: body.Window.active
     function showSettings(section) { showingInbox = false; surface.closeSettings(); settingsPanel.section = section; showingSettings = true; settingsPanel.forceActiveFocus() }
     function showSessions() { showingInbox = false; surface.closeSettings(); showingSettings = false; importer.review() }
-    function back() { if (showingSettings) showingSettings = false; else if (showingInbox) showingInbox = false; else root.visible = false }
+    function showOverview() {
+        showingSettings = false;
+        showingInbox = false;
+        surface.closeSettings();
+        surface.forceActiveFocus();
+    }
+    function back() { if (showingSettings || showingInbox) showOverview(); else root.visible = false }
     property QtObject interactionTheme: InteractionTheme { widget: surface.widget }
     Shortcut { sequence: "Ctrl+L"; enabled: root.visible && !importer.busy; onActivated: root.showSessions() }
     Shortcut { sequence: "Escape"; enabled: root.visible && !importer.visible; onActivated: root.back() }
@@ -55,11 +61,12 @@ FloatingWindow {
                 anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: root.interactionTheme.gap * 2; rightMargin: root.interactionTheme.gap * 2; topMargin: root.interactionTheme.gap }
                 theme: root.interactionTheme
                 activeSection: root.showingSettings ? settingsPanel.section : ""
+                onOverviewRequested: root.showOverview()
                 busy: importer.busy
                 voiceSession: chatPanel.handsFree
                 voiceOutputPhase: chatPanel.playbackPhase
                 voiceReady: chatPanel.ready
-                onInboxRequested: { root.showingSettings = false; root.showingInbox = !root.showingInbox; if (root.showingInbox) intake.refresh() }
+                onInboxRequested: { surface.closeSettings(); root.showingSettings = false; root.showingInbox = !root.showingInbox; if (root.showingInbox) intake.refresh() }
                 onLocalRequested: root.showSessions()
                 onRemoteRequested: root.showSettings("systems")
                 onRefreshRequested: root.observationFeed?root.observationFeed.refresh():surface.widget.refresh()
@@ -104,7 +111,9 @@ FloatingWindow {
         Intake.InboxPanel {
             anchors.fill: surface; anchors.margins: root.interactionTheme.gap * 2
             theme: root.interactionTheme; controller: intake
+            leftHanded: { var revision = surface.widget.generation; return surface.viewValue("leftHanded") === true }
             visible: root.showingInbox && !root.showingSettings && !importer.visible
+            onBackRequested: root.showOverview()
             onSettingsRequested: root.showSettings("intake")
         }
         DesktopSettings {

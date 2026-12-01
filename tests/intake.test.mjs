@@ -63,3 +63,22 @@ test('manual ownership is distinct from source activity and preserves bounded li
  assert.equal(api.workContext(one),null);
 });
 
+
+test('active inbox excludes terminal work, deferred decisions and revoked intake membership',()=>{
+ const change=fn=>{const x=structuredClone(item);fn(x);return x;};
+ const hidden=[
+  change(x=>x.lifecycle='complete'),
+  change(x=>x.extensions['io.miilo.intake'].execution='completed'),
+  change(x=>x.extensions['io.miilo.intake'].execution='cancelled'),
+  change(x=>x.extensions['io.miilo.intake'].decision='dismissed'),
+  change(x=>x.extensions['io.miilo.intake'].decision='deferred'),
+  change(x=>x.health='stale'),
+  change(x=>x.extensions['io.miilo.intake.work']={version:1,owner:'manual',sourceStatus:'Resolved',sourceCategory:'done',linksStatus:'available',links:[]})
+ ];
+ for(const x of hidden) assert.equal(api.activeItem(x),false);
+ const active=change(x=>{x.health='stale';x.extensions['io.miilo.intake'].execution='running';});
+ assert.equal(api.activeItem(active),true,'source outage must not hide running work');
+ const providerText=change(x=>x.providerState='closed');
+ assert.equal(api.activeItem(providerText),true,'raw source text cannot override normalized lifecycle');
+ assert.equal(api.activeItems([item,...hidden,active]).length,2);
+});
