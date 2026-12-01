@@ -20,9 +20,9 @@ ColumnLayout {
     spacing: theme.gap
     GridLayout {
         Layout.fillWidth: true
-        Layout.topMargin: root.theme.sectionGap
+        Layout.topMargin: root.theme.gap
         Layout.bottomMargin: root.theme.gap
-        columns: root.width >= 760 ? 2 : 1
+        columns: root.width >= 600 ? 2 : 1
         layoutDirection: root.leftHanded && columns === 2 ? Qt.RightToLeft : Qt.LeftToRight
         rowSpacing: root.theme.gap
         columnSpacing: root.theme.sectionGap
@@ -38,7 +38,7 @@ ColumnLayout {
             }
             Miilo.TypeText {
                 typography: root.theme.typography; role: "small"; color: root.theme.foreground
-                text: Intake.reference(root.item)
+                text: Intake.reference(root.item) + (root.work && root.work.owner === "unclaimed" && root.work.sourceStatus ? " (" + root.work.sourceStatus + ")" : "")
                 Layout.fillWidth: true; maximumLineCount: 1; elide: Text.ElideRight
             }
         }
@@ -62,7 +62,7 @@ ColumnLayout {
     Miilo.TypeText {
         objectName: "intakeOwnership"
         typography: root.theme.typography; role: "small"; color: root.theme.foreground
-        visible: root.work !== null && (root.work.owner !== "unclaimed" || !!root.work.sourceStatus)
+        visible: root.work !== null && root.work.owner !== "unclaimed"
         text: root.work ? "Owner: " + ({manual:"You",factory:"Factory",unclaimed:"Unclaimed"}[root.work.owner]) + (root.work.sourceStatus ? "  |  Status: " + root.work.sourceStatus : "") : ""
         Layout.fillWidth: true; wrapMode: Text.Wrap
     }

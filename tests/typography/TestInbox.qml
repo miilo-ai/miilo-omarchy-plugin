@@ -5,6 +5,7 @@ import "../../ui/components" as Miilo
 import "../../ui/components/intake" as Intake
 import "../../vendor/owl" as Owl
 Item {
+    id: fixture
     width: 650; height: 600
     Owl.MiiloTypography { id: typography }
     QtObject {id: palette; function ink(name) { return name === "background" ? "#18202c" : "#b9d9ff" }}
@@ -36,6 +37,7 @@ Item {
         name: "MiiloInbox"
         when: true
         onCompletedChanged: if (completed) console.log(qtest_results.failCount === 0 ? "MIILO_INBOX_OK" : "MIILO_INBOX_FAILED")
+        function cleanup() { console.log("INBOX_CASE", qtest_results.functionName, qtest_results.failed ? "FAILED" : "passed"); }
         function test_actions_and_stale_state() {
             const accept=findChild(panel,"intakeAccept");verify(accept!==null);verify(accept.enabled);
             mouseClick(accept);compare(controller.chosen,"accept");
@@ -89,16 +91,16 @@ Item {
             toolbar.visible=false;
         }
         function test_actions_remain_inside_narrow_and_wide_rows() {
-            const originalWidth=panel.width;
+            const originalWidth=fixture.width;
             for (const width of [420, 650, 1000]) {
-                panel.width=width;wait(30);
+                fixture.width=width;wait(30);
                 for (const name of ["intakeAccept","intakeDetails"]) {
                     const button=findChild(panel,name);
                     const point=button.mapToItem(panel,0,0);
-                    verify(point.x>=0);verify(point.x+button.width<=width+1);
+                    verify(point.x>=0, name+" starts outside "+width);verify(point.x+button.width<=width+1, name+" ends at "+(point.x+button.width)+" in "+width);
                 }
             }
-            panel.width=originalWidth;
+            fixture.width=originalWidth;
         }
         function test_controller_configuration_loads_without_starting_capture() {
             if (Quickshell.env("MIILO_INTAKE_PERSIST_CHECK") === "1") compare(actualController.socketFile,"/example/intake.sock");
