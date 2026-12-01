@@ -61,3 +61,8 @@ test('manual ownership is distinct from source activity and preserves bounded li
  one.extensions['io.miilo.intake.work'].version=2;
  assert.equal(api.workContext(one),null);
 });
+
+test('opening Inbox requests the current cached snapshot without waiting for a background tick',()=>{
+ const source=readFileSync(new URL('../ui/components/Dashboard.qml',import.meta.url),'utf8');
+ assert.match(source,/onInboxRequested:\s*\{[^}]*if\s*\(root\.showingInbox\)\s*intake\.refresh\(\)/);
+});
