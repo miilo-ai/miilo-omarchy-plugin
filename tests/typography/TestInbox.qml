@@ -74,7 +74,12 @@ Item {
             const status = findChild(panel,"intakeStatus");
             verify(open.visible);verify(accept.visible);
             compare(open.mapToItem(panel,0,0).y, accept.mapToItem(panel,0,0).y);
-            verify(Math.abs(status.mapToItem(panel,0,0).y-open.mapToItem(panel,0,0).y)<5);
+            const title=findChild(panel,"intakeTitle");
+            const badge=findChild(panel,"intakeStatusBadge");
+            compare(badge.parent,title.parent);
+            verify(badge.mapToItem(panel,0,0).x >= title.mapToItem(panel,0,0).x+title.width);
+            compare(open.label,"Open ticket");compare(accept.label,"Accept task");
+            compare(accept.width,theme.controlHeight);
             verify(!findChild(panel,"intakeDismiss").visible);
             mouseClick(findChild(panel,"intakeDetails"));
             verify(findChild(panel,"intakeDismiss").visible);

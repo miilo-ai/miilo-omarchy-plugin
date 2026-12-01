@@ -4,9 +4,10 @@ The new Inbox requires a compatible CLI intake build. It is not installed by
 opening these source files and is not yet part of the published 0.5.0 plugin.
 
 Open the Miilo One menu → Inbox. Use **Overview** in the toolbar (or Escape)
-to return to the robot view. Each compact task row places its status beside
-**Open** and the backend-advertised **Accept** or **Hand to Factory** action.
-**Details** expands the summary, unavailable reason, linked work and ownership,
+to return to the robot view. Each compact task row places a status badge beside
+the ticket title. Icon buttons open the ticket, accept it or request a Factory
+handoff, and expand details; each has a tooltip and accessible name.
+The details control expands the summary, unavailable reason, linked work and ownership,
 Later and Dismiss controls. A handoff still requires a separate confirmation.
 
 The active list excludes normalized completed/cancelled work, resolved source

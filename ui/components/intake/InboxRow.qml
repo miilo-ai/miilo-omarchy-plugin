@@ -18,23 +18,44 @@ ColumnLayout {
     property bool confirmingHandoff: false
     property bool linking: false
     spacing: theme.gap
-    GridLayout {
+    RowLayout {
         Layout.fillWidth: true
         Layout.topMargin: root.theme.gap
         Layout.bottomMargin: root.theme.gap
-        columns: root.width >= 600 ? 2 : 1
-        layoutDirection: root.leftHanded && columns === 2 ? Qt.RightToLeft : Qt.LeftToRight
-        rowSpacing: root.theme.gap
-        columnSpacing: root.theme.sectionGap
+        layoutDirection: root.leftHanded ? Qt.RightToLeft : Qt.LeftToRight
+        spacing: root.theme.sectionGap
         ColumnLayout {
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             spacing: root.theme.gap / 2
-            Miilo.TypeText {
-                objectName: "intakeTitle"
-                typography: root.theme.typography; color: root.theme.foreground
-                text: root.item.title; font.weight: Font.DemiBold
-                Layout.fillWidth: true; maximumLineCount: 2; elide: Text.ElideRight
+            Item {
+                id: titleRow
+                Layout.fillWidth: true
+                implicitHeight: Math.max(titleText.implicitHeight, statusBadge.implicitHeight)
+                Miilo.TypeText {
+                    id: titleText
+                    objectName: "intakeTitle"
+                    width: Math.max(0, Math.min(implicitWidth, titleRow.width - statusBadge.width - root.theme.gap))
+                    typography: root.theme.typography; color: root.theme.foreground
+                    text: root.item.title; font.weight: Font.DemiBold
+                    maximumLineCount: 2; elide: Text.ElideRight
+                }
+                Rectangle {
+                    id: statusBadge
+                    objectName: "intakeStatusBadge"
+                    x: titleText.width + root.theme.gap
+                    implicitWidth: statusText.implicitWidth + root.theme.gap * 1.5
+                    implicitHeight: statusText.implicitHeight + root.theme.gap / 2
+                    radius: root.theme.radius
+                    color: root.theme.selectedFill
+                    Miilo.TypeText {
+                        id: statusText
+                        objectName: "intakeStatus"
+                        anchors.centerIn: parent
+                        typography: root.theme.typography; role: "small"; color: root.theme.foreground
+                        text: Intake.label(root.item); wrapMode: Text.NoWrap
+                    }
+                }
             }
             Miilo.TypeText {
                 typography: root.theme.typography; role: "small"; color: root.theme.foreground
@@ -42,21 +63,13 @@ ColumnLayout {
                 Layout.fillWidth: true; maximumLineCount: 1; elide: Text.ElideRight
             }
         }
-        Flow {
-            Layout.fillWidth: true
-            Layout.preferredWidth: implicitWidth
-            Layout.alignment: (root.leftHanded ? Qt.AlignLeft : Qt.AlignRight) | Qt.AlignVCenter
-            spacing: root.theme.gap
-            Miilo.TypeText {
-                objectName: "intakeStatus"
-                typography: root.theme.typography; role: "small"; color: root.theme.foreground
-                text: Intake.label(root.item)
-                height: root.theme.controlHeight; verticalAlignment: Text.AlignVCenter
-            }
-            Controls.Action { objectName: "intakeOpen"; context: root; text: "Open"; visible: Intake.safeLink(root.item.nativeUrl); onClicked: if (!Qt.openUrlExternally(root.item.nativeUrl)) root.controller.error = "Could not open the link." }
-            Controls.Action { objectName: "intakeAccept"; context: root; text: "Accept"; visible: !!Intake.advertised(root.item, "accept") && !Intake.available(root.item, "handoff"); enabled: Intake.available(root.item, "accept") && !root.controller.busy && !root.controller.stale; onClicked: root.controller.decide(root.item, "accept") }
-            Controls.Action { objectName: "intakeHandoff"; context: root; text: "Hand to Factory"; visible: Intake.available(root.item, "handoff"); enabled: !root.controller.busy && !root.controller.stale; onClicked: root.confirmingHandoff = !root.confirmingHandoff }
-            Controls.Action { objectName: "intakeDetails"; context: root; text: root.expanded ? "Hide details" : "Details"; selected: root.expanded; onClicked: root.expanded = !root.expanded }
+        RowLayout {
+            Layout.alignment: Qt.AlignTop
+            spacing: root.theme.gap / 2
+            Miilo.ToolbarButton { objectName: "intakeOpen"; theme: root.theme; kind: "open"; label: "Open ticket"; visible: Intake.safeLink(root.item.nativeUrl); onClicked: if (!Qt.openUrlExternally(root.item.nativeUrl)) root.controller.error = "Could not open the link." }
+            Miilo.ToolbarButton { objectName: "intakeAccept"; theme: root.theme; kind: "accept"; label: "Accept task"; visible: !!Intake.advertised(root.item, "accept") && !Intake.available(root.item, "handoff"); enabled: Intake.available(root.item, "accept") && !root.controller.busy && !root.controller.stale; onClicked: root.controller.decide(root.item, "accept") }
+            Miilo.ToolbarButton { objectName: "intakeHandoff"; theme: root.theme; kind: "handoff"; label: "Hand to Factory"; visible: Intake.available(root.item, "handoff"); enabled: !root.controller.busy && !root.controller.stale; onClicked: root.confirmingHandoff = !root.confirmingHandoff }
+            Miilo.ToolbarButton { objectName: "intakeDetails"; theme: root.theme; kind: "more"; label: root.expanded ? "Hide details" : "Task details"; selected: root.expanded; onClicked: root.expanded = !root.expanded }
         }
     }
     Miilo.TypeText {

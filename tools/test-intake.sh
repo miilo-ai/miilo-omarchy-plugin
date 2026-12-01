@@ -18,6 +18,6 @@ for pass in 0 1; do
   fi
   cat "$scratch/result"
   rg -q 'MIILO_INBOX_OK' "$scratch/result"
-  ! rg -q 'MIILO_INBOX_FAILED|TypeError|ReferenceError|Cannot assign|Binding loop|Failed to load configuration|Failed to initialize QSettings' "$scratch/result"
+  ! rg -q 'MIILO_INBOX_FAILED|TypeError|ReferenceError|Cannot assign|Binding loop|recursive rearrange|Failed to load configuration|Failed to initialize QSettings' "$scratch/result"
   test -f "$scratch/config/miilo-one/intake.ini"
 done

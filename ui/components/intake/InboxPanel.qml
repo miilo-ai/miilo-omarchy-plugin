@@ -18,7 +18,7 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         Miilo.TypeText { typography: root.theme.typography; text: "Inbox"; color: root.theme.foreground; font.weight: Font.DemiBold; Layout.fillWidth: true }
-        Controls.Action { context: root; text: "Refresh"; enabled: root.controller.configured && !root.controller.busy; onClicked: root.controller.refresh() }
+        Miilo.ToolbarButton { theme: root.theme; kind: "refresh"; label: "Refresh inbox"; enabled: root.controller.configured && !root.controller.busy; onClicked: root.controller.refresh() }
         Miilo.ToolbarButton { theme: root.theme; kind: "settings"; label: "Intake settings"; onClicked: root.settingsRequested() }
     }
     Miilo.TypeText { typography: root.theme.typography; color: root.theme.foreground; Layout.fillWidth: true; visible: !root.controller.configured; text: "Connect an intake to receive tasks. You can use your own service or a manual inbox." }
