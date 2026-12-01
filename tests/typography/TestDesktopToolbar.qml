@@ -76,7 +76,7 @@ Item {
         function test_secondary_pages_return_to_robot_surface() {
             themedWindow.showingInbox=true;
             themedWindow.showingSettings=false;
-            themedWindow.showOverview();
+            findChild(themedWindow,"intakeBack").clicked();
             compare(themedWindow.showingInbox,false);
             compare(themedWindow.showingSettings,false);
             themedWindow.showingSettings=true;

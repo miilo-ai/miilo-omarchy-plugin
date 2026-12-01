@@ -28,11 +28,7 @@ Item {
     }
     Intake.InboxController { id: actualController; active: false }
     Intake.InboxPanel {id:panel;anchors.fill:parent;theme:theme;controller:controller}
-    Miilo.DesktopToolbar {
-        id: toolbar; width: 650; theme: theme; visible: false
-        property int returns: 0
-        onOverviewRequested: returns++
-    }
+    SignalSpy { id: backSpy; target: panel; signalName: "backRequested" }
     TestCase {
         name: "MiiloInbox"
         when: true
@@ -79,7 +75,10 @@ Item {
             compare(badge.parent,title.parent);
             verify(badge.mapToItem(panel,0,0).x >= title.mapToItem(panel,0,0).x+title.width);
             compare(open.label,"Open ticket");compare(accept.label,"Accept task");
-            compare(accept.width,theme.controlHeight);
+            compare(accept.width,theme.controlHeight);verify(accept.emphasized);
+            compare(status.verticalAlignment,Text.AlignVCenter);
+            compare(status.horizontalAlignment,Text.AlignHCenter);
+            compare(status.height,badge.height);compare(status.lineHeight,1);
             verify(!findChild(panel,"intakeDismiss").visible);
             mouseClick(findChild(panel,"intakeDetails"));
             verify(findChild(panel,"intakeDismiss").visible);
@@ -87,13 +86,10 @@ Item {
             compare(panel.activeItems.length,0);verify(findChild(panel,"intakeEmpty").visible);
             controller.items=original;wait(20);
         }
-        function test_overview_return_control_is_available_on_secondary_pages() {
-            toolbar.visible=true;toolbar.overviewAvailable=false;
-            const overview=findChild(toolbar,"overviewButton");verify(overview!==null);
-            verify(!overview.visible);
-            toolbar.overviewAvailable=true;verify(overview.visible);
-            mouseClick(overview);compare(toolbar.returns,1);
-            toolbar.visible=false;
+        function test_inline_inbox_back_button() {
+            backSpy.clear();
+            const back=findChild(panel,"intakeBack");verify(back!==null);verify(back.visible);
+            compare(back.label,"Back to overview");mouseClick(back);compare(backSpy.count,1);
         }
         function test_actions_remain_inside_narrow_and_wide_rows() {
             const originalWidth=fixture.width;

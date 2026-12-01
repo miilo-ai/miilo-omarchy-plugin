@@ -13,10 +13,13 @@ ColumnLayout {
     property bool leftHanded: false
     readonly property var widget: ({ink: function(name) { return name === "muted" ? root.theme.foreground : root.theme.foreground; }})
     readonly property var activeItems: Intake.activeItems(controller.items)
+    signal backRequested()
     signal settingsRequested()
     spacing: theme.sectionGap
     RowLayout {
         Layout.fillWidth: true
+        spacing: root.theme.gap
+        Miilo.ToolbarButton { objectName: "intakeBack"; theme: root.theme; kind: "back"; label: "Back to overview"; onClicked: root.backRequested() }
         Miilo.TypeText { typography: root.theme.typography; text: "Inbox"; color: root.theme.foreground; font.weight: Font.DemiBold; Layout.fillWidth: true }
         Miilo.ToolbarButton { theme: root.theme; kind: "refresh"; label: "Refresh inbox"; enabled: root.controller.configured && !root.controller.busy; onClicked: root.controller.refresh() }
         Miilo.ToolbarButton { theme: root.theme; kind: "settings"; label: "Intake settings"; onClicked: root.settingsRequested() }

@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import "onboarding/controls" as Controls
 
 RowLayout {
     id: root
@@ -11,7 +10,6 @@ RowLayout {
     property var voiceSession: null
     property string voiceOutputPhase: ""
     property bool voiceReady: false
-    property bool overviewAvailable: false
     signal overviewRequested()
     signal inboxRequested()
     signal localRequested()
@@ -41,12 +39,6 @@ RowLayout {
         Layout.minimumWidth: implicitWidth
         color: root.theme.foreground
         Layout.alignment: Qt.AlignVCenter
-    }
-    Controls.Action {
-        objectName: "overviewButton"
-        context: ({theme: root.theme, widget: root.theme.widget}); text: "Overview"
-        visible: root.overviewAvailable
-        onClicked: root.overviewRequested()
     }
     Item { Layout.fillWidth: true }
     VoiceStatus { theme: root.theme; compact:root.width<600; configured:root.voiceReady; voice: root.voiceSession; outputPhase: root.voiceOutputPhase; onStartRequested: root.chatRequested() }

@@ -8,6 +8,7 @@ ToolButton {
     required property string label
     property bool circular: false
     property bool selected: false
+    property bool emphasized: false
     implicitWidth: theme.typography.profile==="phone"?48:theme.controlHeight
     implicitHeight: implicitWidth
     padding: 5
@@ -47,7 +48,7 @@ ToolButton {
         id: icon
         onPaint: {
             var c = getContext("2d"); c.reset();
-            c.strokeStyle = control.enabled ? control.theme.foreground : control.theme.border;
+            c.strokeStyle = control.enabled ? (control.emphasized ? control.theme.accent : control.theme.foreground) : control.theme.border;
             c.lineWidth = 1.4; c.lineCap = "round"; c.lineJoin = "round";
             c.save(); c.scale(width / 16, height / 16); c.beginPath();
             if (control.kind === "add") {
@@ -88,7 +89,7 @@ ToolButton {
             }
             c.stroke(); c.restore();
         }
-        Connections { target: control.theme; function onForegroundChanged() { icon.requestPaint() } }
-        Connections { target: control; function onEnabledChanged() { icon.requestPaint() } }
+        Connections { target: control.theme; function onForegroundChanged() { icon.requestPaint() } function onAccentChanged() { icon.requestPaint() } function onBorderChanged() { icon.requestPaint() } }
+        Connections { target: control; function onEnabledChanged() { icon.requestPaint() } function onEmphasizedChanged() { icon.requestPaint() } }
     }
 }

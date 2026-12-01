@@ -45,13 +45,16 @@ ColumnLayout {
                     objectName: "intakeStatusBadge"
                     x: titleText.width + root.theme.gap
                     implicitWidth: statusText.implicitWidth + root.theme.gap * 1.5
-                    implicitHeight: statusText.implicitHeight + root.theme.gap / 2
+                    implicitHeight: Math.max(root.theme.controlHeight, statusText.font.pixelSize + root.theme.gap)
                     radius: root.theme.radius
                     color: root.theme.selectedFill
                     Miilo.TypeText {
                         id: statusText
                         objectName: "intakeStatus"
-                        anchors.centerIn: parent
+                        anchors.fill: parent
+                        verticalAlignment: Text.AlignVCenter
+                        horizontalAlignment: Text.AlignHCenter
+                        lineHeight: 1
                         typography: root.theme.typography; role: "small"; color: root.theme.foreground
                         text: Intake.label(root.item); wrapMode: Text.NoWrap
                     }
@@ -67,8 +70,8 @@ ColumnLayout {
             Layout.alignment: Qt.AlignTop
             spacing: root.theme.gap / 2
             Miilo.ToolbarButton { objectName: "intakeOpen"; theme: root.theme; kind: "open"; label: "Open ticket"; visible: Intake.safeLink(root.item.nativeUrl); onClicked: if (!Qt.openUrlExternally(root.item.nativeUrl)) root.controller.error = "Could not open the link." }
-            Miilo.ToolbarButton { objectName: "intakeAccept"; theme: root.theme; kind: "accept"; label: "Accept task"; visible: !!Intake.advertised(root.item, "accept") && !Intake.available(root.item, "handoff"); enabled: Intake.available(root.item, "accept") && !root.controller.busy && !root.controller.stale; onClicked: root.controller.decide(root.item, "accept") }
-            Miilo.ToolbarButton { objectName: "intakeHandoff"; theme: root.theme; kind: "handoff"; label: "Hand to Factory"; visible: Intake.available(root.item, "handoff"); enabled: !root.controller.busy && !root.controller.stale; onClicked: root.confirmingHandoff = !root.confirmingHandoff }
+            Miilo.ToolbarButton { objectName: "intakeAccept"; theme: root.theme; kind: "accept"; emphasized: true; label: "Accept task"; visible: !!Intake.advertised(root.item, "accept") && !Intake.available(root.item, "handoff"); enabled: Intake.available(root.item, "accept") && !root.controller.busy && !root.controller.stale; onClicked: root.controller.decide(root.item, "accept") }
+            Miilo.ToolbarButton { objectName: "intakeHandoff"; theme: root.theme; kind: "handoff"; emphasized: true; label: "Hand to Factory"; visible: Intake.available(root.item, "handoff"); enabled: !root.controller.busy && !root.controller.stale; onClicked: root.confirmingHandoff = !root.confirmingHandoff }
             Miilo.ToolbarButton { objectName: "intakeDetails"; theme: root.theme; kind: "more"; label: root.expanded ? "Hide details" : "Task details"; selected: root.expanded; onClicked: root.expanded = !root.expanded }
         }
     }

@@ -61,7 +61,6 @@ FloatingWindow {
                 anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: root.interactionTheme.gap * 2; rightMargin: root.interactionTheme.gap * 2; topMargin: root.interactionTheme.gap }
                 theme: root.interactionTheme
                 activeSection: root.showingSettings ? settingsPanel.section : ""
-                overviewAvailable: (root.showingInbox || root.showingSettings) && !importer.visible
                 onOverviewRequested: root.showOverview()
                 busy: importer.busy
                 voiceSession: chatPanel.handsFree
@@ -114,6 +113,7 @@ FloatingWindow {
             theme: root.interactionTheme; controller: intake
             leftHanded: { var revision = surface.widget.generation; return surface.viewValue("leftHanded") === true }
             visible: root.showingInbox && !root.showingSettings && !importer.visible
+            onBackRequested: root.showOverview()
             onSettingsRequested: root.showSettings("intake")
         }
         DesktopSettings {
