@@ -29,6 +29,7 @@ function command(item, action, requestId, confirmedAt, until, workUrl) {
 function label(item) {
     var value = details(item);
     if (!value) return "Unsupported intake details";
+    if (item.health === "stale") return "Unavailable";
     if (value.synchronization === "failed") return "Source update failed";
     if (value.synchronization === "pending") return "Updating source";
     var work = workContext(item);
@@ -66,6 +67,9 @@ function reference(item) {
 
 function workContext(item) {
     var value = item && item.extensions && item.extensions["io.miilo.intake.work"];
+    // A Repeater exposes nested JSON arrays as Qt sequences. Normalize only
+    // this bounded metadata before applying the same strict JSON validation.
+    try { value = JSON.parse(JSON.stringify(value)); } catch (_) { return null; }
     if (!value || value.version !== 1 || !["unclaimed","manual","factory"].includes(value.owner) ||
         !["unknown","not_started","in_progress","done"].includes(value.sourceCategory) ||
         !["available","unavailable","not_supported"].includes(value.linksStatus) ||

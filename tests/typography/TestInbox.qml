@@ -44,6 +44,7 @@ Item {
             task.actions = [{id:"intake.handle",available:true,risk:"bounded",confirmation:"explicit"},{id:"intake.release",available:true,risk:"bounded",confirmation:"explicit"},{id:"intake.handoff",available:true,risk:"bounded",confirmation:"explicit"},{id:"intake.accept",available:false,risk:"bounded",confirmation:"explicit",unavailableReason:"Use handoff"}];
             controller.items = [task]; controller.chosen = "";
             wait(20);
+            const owner = findChild(panel,"intakeOwnership");verify(owner !== null);verify(owner.visible);verify(owner.text.indexOf("Owner: You") >= 0);verify(owner.text.indexOf("In Review <b>literal</b>") >= 0);compare(owner.textFormat,Text.PlainText);
             const handoff = findChild(panel,"intakeHandoff");verify(handoff !== null);verify(handoff.visible);
             mouseClick(handoff);compare(controller.chosen,"");
             const confirm = findChild(panel,"intakeConfirmHandoff");verify(confirm !== null);verify(confirm.visible);

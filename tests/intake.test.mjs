@@ -42,6 +42,7 @@ test('strong confirmations and unsupported required inputs remain disabled',()=>
    const value=structuredClone(item);change(value);assert.equal(api.available(value,'accept'),false);
   }
   const value=structuredClone(item);value.extensions['io.miilo.intake'].synchronization='failed';assert.equal(api.label(value),'Source update failed');
+  value.health='stale';assert.equal(api.label(value),'Unavailable');
  });
 
 test('manual ownership is distinct from source activity and preserves bounded link input',()=>{

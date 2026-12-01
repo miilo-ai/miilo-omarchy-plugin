@@ -43,7 +43,7 @@ ColumnLayout {
                         Miilo.TypeText { typography: root.theme.typography; role: "small"; color: root.theme.accent; text: Intake.label(modelData) }
                     }
                     Miilo.TypeText { typography: root.theme.typography; role: "small"; color: root.theme.foreground; text: Intake.reference(modelData); Layout.fillWidth: true }
-                    Miilo.TypeText { typography: root.theme.typography; role: "small"; color: root.theme.foreground; visible: card.work !== null; text: card.work ? "Owner: " + ({manual:"You",factory:"Factory",unclaimed:"Unclaimed"}[card.work.owner]) + (card.work.sourceStatus ? "  |  Status: " + card.work.sourceStatus : "") : ""; Layout.fillWidth: true; wrapMode: Text.Wrap }
+                    Miilo.TypeText { typography: root.theme.typography; role: "small"; color: root.theme.foreground; objectName: "intakeOwnership"; visible: card.work !== null; text: card.work ? "Owner: " + ({manual:"You",factory:"Factory",unclaimed:"Unclaimed"}[card.work.owner]) + (card.work.sourceStatus ? "  |  Status: " + card.work.sourceStatus : "") : ""; Layout.fillWidth: true; wrapMode: Text.Wrap }
                     Miilo.TypeText { typography: root.theme.typography; role: "small"; color: root.theme.foreground; visible: card.work !== null && card.work.linksStatus === "unavailable"; text: "Linked work could not be checked. Activity is unknown."; Layout.fillWidth: true; wrapMode: Text.Wrap }
                     Repeater {
                         model: card.work ? card.work.links : []
