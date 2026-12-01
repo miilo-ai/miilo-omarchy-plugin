@@ -3,7 +3,19 @@
 The new Inbox requires a compatible CLI intake build. It is not installed by
 opening these source files and is not yet part of the published 0.5.0 plugin.
 
-Open the Miilo One menu → Inbox. Under Settings → Intake, choose an owner-only
+Open the Miilo One menu → Inbox. Use **Overview** in the toolbar (or Escape)
+to return to the robot view. Each compact task row places its status beside
+**Open** and the backend-advertised **Accept** or **Hand to Factory** action.
+**Details** expands the summary, unavailable reason, linked work and ownership,
+Later and Dismiss controls. A handoff still requires a separate confirmation.
+
+The active list excludes normalized completed/cancelled work, resolved source
+items, dismissed/deferred decisions and stale undispatched entries. Running work
+remains visible when its source is unavailable. This is a presentation filter;
+stored history is retained and raw provider status names do not authorize or
+hide work. Deferred tasks return when the backend makes them pending again.
+
+Under Settings → Intake, choose an owner-only
 Unix socket or an authenticated HTTP endpoint. You can connect your own
 Miilo-compatible backend or use the CLI manual inbox. No particular organization,
 issue tracker or factory is required. See the CLI's docs/intake.md for setup and

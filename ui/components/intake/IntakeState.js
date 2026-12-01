@@ -82,3 +82,18 @@ function acceptReason(item) {
     var accept = advertised(item, "accept");
     return accept && !accept.available ? accept.unavailableReason || "Accept is unavailable" : "";
 }
+
+// The Inbox is an active queue, not the backing store's retained history.
+// Use normalized contract states, never provider-specific status text.
+function activeItem(item) {
+    var value = details(item);
+    if (["complete", "completed", "cancelled"].includes(item.lifecycle)) return false;
+    if (value && (["completed", "cancelled"].includes(value.execution) ||
+                  ["dismissed", "deferred"].includes(value.decision))) return false;
+    var work = workContext(item);
+    if (work && work.sourceCategory === "done") return false;
+    // Lost source membership must not look like a new actionable ticket.
+    // Keep dispatched work visible even while its source is unreachable.
+    return !(item.health === "stale" && value && value.execution === "not_started");
+}
+function activeItems(items) { return (items || []).filter(activeItem); }

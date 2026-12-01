@@ -73,6 +73,17 @@ Item {
             overviewState.values={needsOnly:false,observatoryView:"quiet",query:"",works:[],attention:[],provs:[]};palette.generation++;
             verify(!findChild(overview,"overview-search").visible);
         }
+        function test_secondary_pages_return_to_robot_surface() {
+            themedWindow.showingInbox=true;
+            themedWindow.showingSettings=false;
+            themedWindow.showOverview();
+            compare(themedWindow.showingInbox,false);
+            compare(themedWindow.showingSettings,false);
+            themedWindow.showingSettings=true;
+            themedWindow.back();
+            compare(themedWindow.showingSettings,false);
+            compare(themedWindow.showingInbox,false);
+        }
         function test_density_and_empty_groups() {
             compare(groups.indicator.visible, false);
             groups.model = ["Project"]; wait(10); compare(groups.indicator.visible, true);

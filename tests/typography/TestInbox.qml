@@ -27,6 +27,11 @@ Item {
     }
     Intake.InboxController { id: actualController; active: false }
     Intake.InboxPanel {id:panel;anchors.fill:parent;theme:theme;controller:controller}
+    Miilo.DesktopToolbar {
+        id: toolbar; width: 650; theme: theme; visible: false
+        property int returns: 0
+        onOverviewRequested: returns++
+    }
     TestCase {
         name: "MiiloInbox"
         when: true
@@ -50,8 +55,50 @@ Item {
             const confirm = findChild(panel,"intakeConfirmHandoff");verify(confirm !== null);verify(confirm.visible);
             mouseClick(confirm);compare(controller.chosen,"handoff");
             controller.chosen = "";
+            mouseClick(findChild(panel,"intakeDetails"));
             const release = findChild(panel,"intakeRelease");verify(release.visible);mouseClick(release);compare(controller.chosen,"release");
             controller.items = original;wait(10);
+        }
+        function test_active_queue_and_compact_actions() {
+            const original = controller.items;
+            const active = JSON.parse(JSON.stringify(original[0]));
+            active.nativeUrl = "https://example.invalid/tasks/1";
+            const closed = JSON.parse(JSON.stringify(active));
+            closed.id = "closed"; closed.lifecycle = "complete";
+            controller.items = [closed, active]; wait(20);
+            compare(panel.activeItems.length, 1);
+            const open = findChild(panel,"intakeOpen");
+            const accept = findChild(panel,"intakeAccept");
+            const status = findChild(panel,"intakeStatus");
+            verify(open.visible);verify(accept.visible);
+            compare(open.mapToItem(panel,0,0).y, accept.mapToItem(panel,0,0).y);
+            verify(Math.abs(status.mapToItem(panel,0,0).y-open.mapToItem(panel,0,0).y)<5);
+            verify(!findChild(panel,"intakeDismiss").visible);
+            mouseClick(findChild(panel,"intakeDetails"));
+            verify(findChild(panel,"intakeDismiss").visible);
+            controller.items = [closed];wait(20);
+            compare(panel.activeItems.length,0);verify(findChild(panel,"intakeEmpty").visible);
+            controller.items=original;wait(20);
+        }
+        function test_overview_return_control_is_available_on_secondary_pages() {
+            toolbar.visible=true;toolbar.overviewAvailable=false;
+            const overview=findChild(toolbar,"overviewButton");verify(overview!==null);
+            verify(!overview.visible);
+            toolbar.overviewAvailable=true;verify(overview.visible);
+            mouseClick(overview);compare(toolbar.returns,1);
+            toolbar.visible=false;
+        }
+        function test_actions_remain_inside_narrow_and_wide_rows() {
+            const originalWidth=panel.width;
+            for (const width of [420, 650, 1000]) {
+                panel.width=width;wait(30);
+                for (const name of ["intakeAccept","intakeDetails"]) {
+                    const button=findChild(panel,name);
+                    const point=button.mapToItem(panel,0,0);
+                    verify(point.x>=0);verify(point.x+button.width<=width+1);
+                }
+            }
+            panel.width=originalWidth;
         }
         function test_controller_configuration_loads_without_starting_capture() {
             if (Quickshell.env("MIILO_INTAKE_PERSIST_CHECK") === "1") compare(actualController.socketFile,"/example/intake.sock");
