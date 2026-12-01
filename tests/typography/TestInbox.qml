@@ -8,7 +8,7 @@ Item {
     id: fixture
     width: 650; height: 600
     Owl.MiiloTypography { id: typography }
-    QtObject {id: palette; function ink(name) { return name === "background" ? "#18202c" : "#b9d9ff" }}
+    QtObject {id: palette; property color accentColor: "#7aa2f7"; function ink(name) { return name === "accent" ? accentColor : name === "background" ? "#18202c" : "#b9d9ff" }}
     Miilo.InteractionTheme {id:theme;widget:palette;typography:typography}
     QtObject {
         id: controller
@@ -85,6 +85,17 @@ Item {
             controller.items = [closed];wait(20);
             compare(panel.activeItems.length,0);verify(findChild(panel,"intakeEmpty").visible);
             controller.items=original;wait(20);
+        }
+        function test_attention_badge_follows_live_accent_without_control_padding() {
+            const status=findChild(panel,"intakeStatus");
+            const badge=findChild(panel,"intakeStatusBadge");
+            compare(status.color,theme.accent);compare(badge.color,theme.selectedFill);
+            const original=palette.accentColor;
+            palette.accentColor="#9ece6a";wait(20);
+            compare(status.color,Qt.color("#9ece6a"));compare(badge.color,theme.selectedFill);
+            verify(badge.height<theme.controlHeight);
+            compare(status.height,badge.height);compare(status.verticalAlignment,Text.AlignVCenter);
+            palette.accentColor=original;
         }
         function test_inline_inbox_back_button() {
             backSpy.clear();

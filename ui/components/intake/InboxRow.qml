@@ -12,6 +12,7 @@ ColumnLayout {
     required property var controller
     required property var item
     readonly property var work: Intake.workContext(item)
+    readonly property bool needsAttention: Intake.label(item) === "Needs you"
     readonly property var widget: ({ink: function() { return root.theme.foreground; }})
     property bool leftHanded: false
     property bool expanded: false
@@ -44,10 +45,10 @@ ColumnLayout {
                     id: statusBadge
                     objectName: "intakeStatusBadge"
                     x: titleText.width + root.theme.gap
-                    implicitWidth: statusText.implicitWidth + root.theme.gap * 1.5
-                    implicitHeight: Math.max(root.theme.controlHeight, statusText.font.pixelSize + root.theme.gap)
+                    implicitWidth: statusText.implicitWidth + root.theme.gap
+                    implicitHeight: statusText.implicitHeight + root.theme.gap / 2
                     radius: root.theme.radius
-                    color: root.theme.selectedFill
+                    color: root.needsAttention ? root.theme.selectedFill : root.theme.hoverFill
                     Miilo.TypeText {
                         id: statusText
                         objectName: "intakeStatus"
@@ -55,7 +56,7 @@ ColumnLayout {
                         verticalAlignment: Text.AlignVCenter
                         horizontalAlignment: Text.AlignHCenter
                         lineHeight: 1
-                        typography: root.theme.typography; role: "small"; color: root.theme.foreground
+                        typography: root.theme.typography; role: "small"; color: root.needsAttention ? root.theme.accent : root.theme.foreground
                         text: Intake.label(root.item); wrapMode: Text.NoWrap
                     }
                 }
