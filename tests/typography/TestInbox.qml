@@ -101,6 +101,14 @@ Item {
             backSpy.clear();
             const back=findChild(panel,"intakeBack");verify(back!==null);verify(back.visible);
             compare(back.label,"Back to overview");mouseClick(back);compare(backSpy.count,1);
+            const heading=findChild(panel,"intakeHeading");verify(heading!==null);
+            for (const scale of [1, 1.25]) {
+                typography.textScale=scale;wait(20);
+                compare(heading.lineHeight,1);compare(heading.verticalAlignment,Text.AlignVCenter);
+                compare(heading.mapToItem(panel,0,heading.height/2).y,back.mapToItem(panel,0,back.height/2).y);
+                verify(heading.height>=heading.contentHeight);
+            }
+            typography.textScale=1;
         }
         function test_actions_remain_inside_narrow_and_wide_rows() {
             const originalWidth=fixture.width;
