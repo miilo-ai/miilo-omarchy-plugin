@@ -82,3 +82,12 @@ check-intake:
 .PHONY: check-intake-runtime
 check-intake-runtime:
 	bash tools/test-intake-runtime.sh "$(MIILO_INTAKE_TEST_CLI)"
+
+.PHONY: check-stability check-surface-lifecycle
+check-surface-lifecycle:
+	node tools/test-surface-lifecycle.cjs
+
+check-stability: check-surface-lifecycle
+	node tools/test-stability.cjs
+
+check-native: check-stability
