@@ -16,10 +16,12 @@ Item {
             tryVerify(() => !controller.stale && controller.items.length === 1, 15000);
             const item = controller.items[0];
             compare(item.title, "Synthetic incoming task");
+            verify(State.workContext(item) !== null);
             compare(item.extensions["io.miilo.intake"].decision, "pending");
             verify(controller.receiveText("I'm handling synthetic-task", "voice"));
             tryVerify(() => !controller.stale && controller.items[0].extensions["io.miilo.intake.work"].owner === "manual", 15000);
             compare(controller.items[0].extensions["io.miilo.intake"].execution, "not_started");
+            compare(State.label(controller.items[0]), "You’re handling this");
             compare(controller.items[0].extensions["io.miilo.intake"].jobId, null);
             verify(!State.available(controller.items[0], "accept"));
             verify(controller.receiveText("release synthetic-task", "manual"));
