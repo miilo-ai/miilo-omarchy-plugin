@@ -31,3 +31,15 @@ This does not implement OS password handoff. Automatic desktop login does not
 supply a password to encrypted credential storage. Qualify a supported login/PAM
 or encrypted-boot integration independently; never store an unlock password or
 remove keyring encryption to make the indicator green.
+
+## Normal login experience
+
+The acceptance criterion is prepared access at the authenticated desktop, without
+secondary application authentication during normal use. Adapter setup must use an
+appropriate OS-managed credential backend. A correctly integrated login keyring
+is one option. Compatible systemd installations also support user-scoped encrypted
+service credentials, including TPM/host protection where available, without
+changing encrypted boot. Qualify the selected backend on the actual platform;
+never downgrade encryption silently when capabilities are missing. The readiness
+adapter reports when preparation has completed; the UI does not implement or
+weaken the underlying authentication policy.
