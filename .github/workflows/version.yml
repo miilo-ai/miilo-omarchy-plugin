@@ -57,10 +57,6 @@ jobs:
         run: node tools/check-runtime-artifacts.cjs
         env:
           GH_TOKEN: ${{ github.token }}
-      - name: Require published runtime dependencies
-        run: |
-          gh release view v0.6.0 --repo miilo-ai/miilo-cli
-          gh release view v1.7.3 --repo miilo-ai/miilo-owl-widgets
       - name: Create immutable tag and dispatch source release
         run: |
           set -euo pipefail
