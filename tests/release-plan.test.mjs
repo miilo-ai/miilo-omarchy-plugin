@@ -21,5 +21,5 @@ test('automatic tagging follows source checks and explicitly dispatches the tag'
  assert(text.includes("vars.MIILO_RELEASE_ENABLED != 'false'"));
  assert(text.includes('node tools/check-runtime-artifacts.cjs'));
  assert(text.indexOf('node tools/check-runtime-artifacts.cjs')<text.indexOf('git tag -a'));
- assert(!text.includes('gh release view v')); 
+ assert(!text.includes('gh release view v'));
 });
