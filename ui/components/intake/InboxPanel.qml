@@ -16,19 +16,17 @@ ColumnLayout {
     signal backRequested()
     signal settingsRequested()
     spacing: theme.sectionGap
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: root.theme.gap
-        Miilo.ToolbarButton { objectName: "intakeBack"; theme: root.theme; kind: "back"; label: "Back to overview"; onClicked: root.backRequested() }
-        Miilo.TypeText {
-            objectName: "intakeHeading"
-            typography: root.theme.typography; text: "Inbox"; color: root.theme.foreground
-            font.weight: Font.DemiBold; lineHeight: 1; wrapMode: Text.NoWrap
-            verticalAlignment: Text.AlignVCenter
-            Layout.fillWidth: true; Layout.preferredHeight: root.theme.controlHeight
+    Miilo.NavigationHeader {
+        Layout.fillWidth: true; theme: root.theme; title: "Inbox"
+        backName: "intakeBack"; titleName: "intakeHeading"
+        onBackRequested: root.backRequested()
+        actions: Component {
+            RowLayout {
+                spacing: root.theme.gap
+                Miilo.ToolbarButton { theme: root.theme; kind: "refresh"; label: "Refresh inbox"; enabled: root.controller.configured && !root.controller.busy; onClicked: root.controller.refresh() }
+                Miilo.ToolbarButton { theme: root.theme; kind: "settings"; label: "Intake settings"; onClicked: root.settingsRequested() }
+            }
         }
-        Miilo.ToolbarButton { theme: root.theme; kind: "refresh"; label: "Refresh inbox"; enabled: root.controller.configured && !root.controller.busy; onClicked: root.controller.refresh() }
-        Miilo.ToolbarButton { theme: root.theme; kind: "settings"; label: "Intake settings"; onClicked: root.settingsRequested() }
     }
     Miilo.TypeText { typography: root.theme.typography; color: root.theme.foreground; Layout.fillWidth: true; visible: !root.controller.configured; text: "Connect an intake to receive tasks. You can use your own service or a manual inbox." }
     Miilo.TypeText { typography: root.theme.typography; color: root.theme.foreground; Layout.fillWidth: true; visible: !!text; text: root.controller.error || root.controller.message }

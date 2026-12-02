@@ -28,10 +28,10 @@ FocusScope {
     Keys.onEscapePressed: closed()
     ColumnLayout {
         anchors.fill: parent; anchors.margins: root.theme.gap * 2; spacing: root.theme.gap * 1.5
-        RowLayout {
-            Layout.fillWidth: true
-            ToolbarButton { objectName: "settingsBack"; theme: root.theme; kind: "back"; label: "Back to overview"; onClicked: root.closed() }
-            TypeText { typography: root.theme.typography; role: "body"; text: "Settings"; font.weight: Font.DemiBold; color: root.theme.foreground; Layout.fillWidth: true }
+        NavigationHeader {
+            Layout.fillWidth: true; theme: root.theme; title: "Settings"
+            backName: "settingsBack"; titleName: "settingsHeading"
+            onBackRequested: root.closed()
         }
         Controls.Choice {
             objectName: "settingsNavigation"

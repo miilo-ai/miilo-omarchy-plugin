@@ -7,6 +7,7 @@ Item {
     id: root
     property bool opened: false
     property bool sessionUnlocked: false
+    readonly property string accessState: dashboard.accessState
     readonly property var voiceSession: dashboard.voiceSession
     property var liveController: null
     property var observationFeed: null

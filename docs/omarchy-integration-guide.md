@@ -103,3 +103,13 @@ preference from desktop/phone typography. Keep related actions such as Import an
 Cancel together, and apply the same preference to card overflow and confirmation
 commands. Navigation tabs retain their own grouping and must reserve enough width
 for the entire label and counter; move groups onto separate rows before clipping.
+
+## Navigation alignment
+
+Back buttons and titles use `NavigationHeader`, including Inbox and every
+Settings section. The row owns alignment, single-line title metrics and optional
+trailing actions. Do not reconstruct headers ad hoc or patch misalignment with
+per-screen offsets. Preserve accessible labels and keyboard activation. The
+native toolbar suite checks actual icon/title item centers at narrow/wide widths
+and several text scales across all Settings destinations. Inspect the installed
+screen as well; a source check alone cannot establish visual alignment.

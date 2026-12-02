@@ -29,3 +29,11 @@ canary; preserve the shared renderer fix and vendored patch/hash provenance.
 
 For renderer changes, follow `docs/omarchy-integration-guide.md`, including the
 plain-text canary, retained-clock and static-scroll regression gates.
+
+Navigation alignment is a required regression gate. Use the shared
+`NavigationHeader` for back-button/title rows. Icons and title items must share
+one vertical center through layout alignment, with single-line title metrics;
+never compensate using per-screen y offsets or padding guesses. Check every
+navigation flow at narrow/wide widths and supported text scales. UI review is
+incomplete until native geometry tests and the visible installed screen agree.
+Keep theme, controls-side and accessibility behavior consistent across screens.

@@ -26,6 +26,8 @@ FloatingWindow {
         onTasksArrived: count => { if (speakArrivals) chatPanel.speakStatus(count === 1 ? "A new task arrived." : count + " new tasks arrived."); }
     }
     property bool sessionUnlocked: false
+    readonly property string accessState: credentialAccess.state
+    AccessRecovery { id: credentialAccess; active: root.sessionUnlocked; onRecovered: if(root.observationFeed)root.observationFeed.refresh() }
     readonly property var voiceSession: chatPanel.handsFree
     property var liveController: null
     property var observationFeed: null
@@ -54,7 +56,7 @@ FloatingWindow {
                 left: parent.left
                 right: parent.right
             }
-            height: headerContent.implicitHeight + root.interactionTheme.gap * 2 + (root.observationFeed&&root.observationFeed.stale?20:0)
+            height: headerContent.implicitHeight + root.interactionTheme.gap * 2 + (recovery.visible ? recovery.implicitHeight + root.interactionTheme.gap : 0)
             color: "transparent"
             DesktopToolbar {
                 id: headerContent
@@ -63,13 +65,13 @@ FloatingWindow {
                 activeSection: root.showingSettings ? settingsPanel.section : ""
                 onOverviewRequested: root.showOverview()
                 busy: importer.busy
+                inboxOpen: root.showingInbox
                 voiceSession: chatPanel.handsFree
                 voiceOutputPhase: chatPanel.playbackPhase
                 voiceReady: chatPanel.ready
                 onInboxRequested: { surface.closeSettings(); root.showingSettings = false; root.showingInbox = !root.showingInbox; if (root.showingInbox) intake.refresh() }
                 onLocalRequested: root.showSessions()
                 onRemoteRequested: root.showSettings("systems")
-                onRefreshRequested: root.observationFeed?root.observationFeed.refresh():surface.widget.refresh()
                 onSettingsRequested: section => root.showSettings(section)
                 onSystemsRequested: root.showSettings("filters")
                 onChatRequested: {
@@ -80,7 +82,11 @@ FloatingWindow {
                     chatPanel.openConversation();
                 }
             }
-            TypeText {anchors.right:parent.right;anchors.bottom:parent.bottom;anchors.rightMargin:10;typography:root.interactionTheme.typography;role:"small";color:root.interactionTheme.foreground;visible:!!root.observationFeed&&root.observationFeed.stale;text:"Observation unavailable · previous snapshot"}
+            RecoveryNotice {
+                id: recovery; theme: root.interactionTheme; access: credentialAccess; feed: root.observationFeed
+                leftHanded: {var revision=surface.widget.generation;return surface.viewValue("leftHanded")===true;}
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: root.interactionTheme.gap * 2; rightMargin: root.interactionTheme.gap * 2 }
+            }
         }
         OverviewControls {
             id:overviewControls;theme:root.interactionTheme;surface:surface

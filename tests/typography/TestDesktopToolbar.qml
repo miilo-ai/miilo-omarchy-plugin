@@ -6,6 +6,7 @@ import "../../ui/components/onboarding/controls" as Controls
 import "../../ui/components/onboarding" as Crew
 
 Item {
+    id: root
     width: 480; height: 200
     Owl.MiiloTypography { id: typeSystem }
     QtObject {
@@ -40,13 +41,12 @@ Item {
     SignalSpy { id: remoteSpy; target: toolbar; signalName: "remoteRequested" }
     SignalSpy { id: inboxSpy; target: toolbar; signalName: "inboxRequested" }
     SignalSpy { id: settingsSpy; target: toolbar; signalName: "settingsRequested" }
-    SignalSpy { id: refreshSpy; target: toolbar; signalName: "refreshRequested" }
     TestCase {
         name: "MiiloDesktopToolbar"
         when: true
         onCompletedChanged: if (completed) console.log(qtest_results.failCount === 0 ? "MIILO_TOOLBAR_OK" : "MIILO_TOOLBAR_FAILED", qtest_results.passCount, qtest_results.failCount)
-        function init() { wait(50); toolbar.busy = false; localSpy.clear(); remoteSpy.clear(); refreshSpy.clear() }
-        function cleanup(){console.log("TOOLBAR_CASE",qtest_results.functionName,qtest_results.failed?"FAILED":"passed");overview.visible=false;}
+        function init() { wait(50); toolbar.busy = false; localSpy.clear(); remoteSpy.clear(); inboxSpy.clear() }
+        function cleanup(){typeSystem.textScale=1;themedWindow.visible=false;toolbar.forceActiveFocus();if(root.Window.window)root.Window.window.requestActivate();wait(30);console.log("TOOLBAR_CASE",qtest_results.functionName,qtest_results.failed?"FAILED":"passed");overview.visible=false;}
         function test_window_background_covers_native_controls_in_both_modes() {
             const background=findChild(themedWindow,"dashboardBackground");verify(background);
             compare(background.anchors.fill,background.parent);
@@ -72,6 +72,24 @@ Item {
             keyClick(Qt.Key_Escape);compare(overviewState.values.query,"");verify(!input.visible);
             overviewState.values={needsOnly:false,observatoryView:"quiet",query:"",works:[],attention:[],provs:[]};palette.generation++;
             verify(!findChild(overview,"overview-search").visible);
+        }
+        function test_navigation_headers_align_at_supported_scales_and_widths() {
+            themedWindow.visible=true;
+            const center=item=>item.mapToItem(themedWindow.contentItem,0,item.height/2).y;
+            for(const scale of [0.85,1,1.35]) {
+                typeSystem.textScale=scale;
+                for(const width of [360,800]) {
+                    themedWindow.implicitWidth=width;
+                    themedWindow.showingInbox=true;themedWindow.showingSettings=false;wait(30);
+                    const back=findChild(themedWindow,"intakeBack"),title=findChild(themedWindow,"intakeHeading");
+                    verify(Math.abs(center(back)-center(title))<0.6,"Inbox icon/title center at "+width+" / "+scale);
+                    const settings=findChild(themedWindow,"settingsBack"),heading=findChild(themedWindow,"settingsHeading");
+                    for(const section of ["appearance","filters","systems","chat","voice","pair","workers","intake","about","notifications"]) {
+                        themedWindow.showSettings(section);wait(10);
+                        verify(Math.abs(center(settings)-center(heading))<0.6,"Settings icon/title center in "+section);
+                    }
+                }
+            }
         }
         function test_secondary_pages_return_to_robot_surface() {
             themedWindow.showingInbox=true;
@@ -110,12 +128,19 @@ Item {
         }
         function test_compact_and_busy() {
             var add = findChild(toolbar, "addSystemButton");
-            var refresh = findChild(toolbar, "refreshSystemsButton");
+            var inbox = findChild(toolbar, "inboxButton");
+            compare(findChild(toolbar,"refreshSystemsButton"),null);
             var menu = findChild(toolbar, "systemMenuButton");
-            compare(add.height, theme.controlHeight); compare(refresh.height, add.height); compare(menu.height, add.height);
-            mouseClick(refresh); compare(refreshSpy.count, 1);
-            toolbar.busy = true; mouseClick(refresh); compare(refreshSpy.count, 1);
-            verify(!add.enabled); verify(!menu.enabled);
+            compare(add.height, theme.controlHeight); compare(inbox.height, add.height); compare(menu.height, add.height);
+            mouseClick(inbox); compare(inboxSpy.count, 1);
+            toolbar.busy = true; mouseClick(inbox); compare(inboxSpy.count, 1);
+            verify(!add.enabled); verify(!menu.enabled);verify(!inbox.enabled);
+        }
+        function test_inbox_is_directly_accessible_with_selected_state() {
+            const inbox=findChild(toolbar,"inboxButton");verify(inbox.visible);compare(inbox.label,"Inbox");
+            inbox.forceActiveFocus();keyClick(Qt.Key_Return);tryCompare(inboxSpy,"count",1);
+            toolbar.inboxOpen=true;verify(inbox.selected);toolbar.inboxOpen=false;
+            const add=findChild(toolbar,"addSystemButton");verify(inbox.x<add.x);
         }
         function test_inbox_menu_keyboard_navigation() {
             inboxSpy.clear();

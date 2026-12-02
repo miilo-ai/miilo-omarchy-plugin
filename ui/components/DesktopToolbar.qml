@@ -10,11 +10,11 @@ RowLayout {
     property var voiceSession: null
     property string voiceOutputPhase: ""
     property bool voiceReady: false
+    property bool inboxOpen: false
     signal overviewRequested()
     signal inboxRequested()
     signal localRequested()
     signal remoteRequested()
-    signal refreshRequested()
     signal settingsRequested(string section)
     signal systemsRequested()
     signal chatRequested()
@@ -43,6 +43,13 @@ RowLayout {
     Item { Layout.fillWidth: true }
     VoiceStatus { theme: root.theme; compact:root.width<600; configured:root.voiceReady; voice: root.voiceSession; outputPhase: root.voiceOutputPhase; onStartRequested: root.chatRequested() }
     ToolbarButton {
+        objectName: "inboxButton"
+        theme: root.theme; kind: "inbox"; label: "Inbox"
+        selected: root.inboxOpen
+        enabled: !root.busy
+        onClicked: root.inboxRequested()
+    }
+    ToolbarButton {
         id: addButton
         objectName: "addSystemButton"
         theme: root.theme; kind: "add"; label: "Add system"
@@ -54,12 +61,6 @@ RowLayout {
             MenuItem { text: "Local sessions"; onTriggered: root.localRequested() }
             MenuItem { text: "Remote system"; onTriggered: root.remoteRequested() }
         }
-    }
-    ToolbarButton {
-        objectName: "refreshSystemsButton"
-        theme: root.theme; kind: "refresh"; label: "Refresh systems"
-        enabled: !root.busy
-        onClicked: root.refreshRequested()
     }
     ToolbarButton {
         id: menuButton
