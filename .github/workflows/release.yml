@@ -56,7 +56,7 @@ jobs:
           filename="miilo-omarchy-plugin-${RELEASE_TAG#v}.tar.gz"
           git archive --format=tar.gz --prefix=miilo-omarchy-plugin/ HEAD > "release/$filename"
           (cd release && sha256sum "$filename" > SHA256SUMS)
-          gh release create "$RELEASE_TAG" release/* --verify-tag --title "Miilo Omarchy plugin ${RELEASE_TAG#v}" --notes-file docs/releases/0.6.0.md
+          gh release create "$RELEASE_TAG" release/* --verify-tag --title "Miilo Omarchy plugin ${RELEASE_TAG#v}" --notes-file "docs/releases/${RELEASE_TAG#v}.md"
   no-release:
     if: inputs.publish != true
     runs-on: ubuntu-latest
