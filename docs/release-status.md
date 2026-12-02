@@ -26,13 +26,13 @@ Local observation is read-only; provider actions require a separately connected 
   background noise and back-to-back spoken interaction remain release gates.
   The Rust `miilo-voice-session` helper owns microphone capture and playback;
   the shared `miilo-owl` helper supplies chat text and observations. The unused
-  legacy `miilo-owl voice` placeholder has been removed from helper 1.7.2.
+  legacy `miilo-owl voice` placeholder has been removed from helper 1.7.3.
 - Keep platform-specific acceptance explicit: physical Android, Windows local observation,
   fractional scaling, large fleets and hidden/reduced-motion performance need their own evidence.
 - Marketplace approval for an earlier version does not approve this candidate.
   The 0.6.0 source, new dependencies and installation disclosures need review;
   a public repository or GitHub release does not establish an updated store listing.
-- The 0.6.0 runtime contract requires published CLI 0.6.0, helper 1.7.2 and
+- The 0.6.0 runtime contract requires published CLI 0.6.0, helper 1.7.3 and
   SDK 0.4.0. PR CI and release workflows download the exact assets, verify their
   checksums and exercise real synthetic Inbox decisions. Missing dependencies
   fail qualification; locally compiled binaries cannot substitute for them.

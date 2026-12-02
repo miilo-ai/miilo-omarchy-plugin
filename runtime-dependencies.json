@@ -1,16 +1,48 @@
 {
   "schemaVersion": 1,
   "dependencies": [
-    {"id":"cli","repository":"miilo-ai/miilo-cli","version":"0.6.0","artifacts":[
-      {"file":"miilo-cli-x86_64-unknown-linux-gnu.tar.xz","checksum":"sha256.sum","probe":"cli"},
-      {"file":"miilo-cli-aarch64-unknown-linux-gnu.tar.xz","checksum":"sha256.sum"}
-    ]},
-    {"id":"helper","repository":"miilo-ai/miilo-owl-widgets","version":"1.7.2","artifacts":[
-      {"file":"miilo-owl-1.7.2-linux-x86_64.tar.gz","checksum":"SHA256SUMS-native-x86_64","probe":"helper"},
-      {"file":"miilo-owl-widgets-1.7.2-linux-aarch64.tar.gz","checksum":"SHA256SUMS"}
-    ]},
-    {"id":"sdk","repository":"miilo-ai/miilo-sdk","version":"0.4.0","artifacts":[
-      {"file":"miilo-adapter-sdk-0.4.0.crate","checksum":"SHA256SUMS"}
-    ]}
+    {
+      "id": "cli",
+      "repository": "miilo-ai/miilo-cli",
+      "version": "0.6.0",
+      "artifacts": [
+        {
+          "file": "miilo-cli-x86_64-unknown-linux-gnu.tar.xz",
+          "checksum": "sha256.sum",
+          "probe": "cli"
+        },
+        {
+          "file": "miilo-cli-aarch64-unknown-linux-gnu.tar.xz",
+          "checksum": "sha256.sum"
+        }
+      ]
+    },
+    {
+      "id": "helper",
+      "repository": "miilo-ai/miilo-owl-widgets",
+      "version": "1.7.3",
+      "artifacts": [
+        {
+          "file": "miilo-owl-widgets-1.7.3-linux-x86_64.tar.gz",
+          "checksum": "SHA256SUMS",
+          "probe": "helper"
+        },
+        {
+          "file": "miilo-owl-widgets-1.7.3-linux-aarch64.tar.gz",
+          "checksum": "SHA256SUMS"
+        }
+      ]
+    },
+    {
+      "id": "sdk",
+      "repository": "miilo-ai/miilo-sdk",
+      "version": "0.4.0",
+      "artifacts": [
+        {
+          "file": "miilo-adapter-sdk-0.4.0.crate",
+          "checksum": "SHA256SUMS"
+        }
+      ]
+    }
   ]
 }

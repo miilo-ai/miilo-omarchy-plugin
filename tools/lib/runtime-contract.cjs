@@ -10,7 +10,7 @@ function requirements(root){
    {file:'miilo-cli-x86_64-unknown-linux-gnu.tar.xz',checksum:'sha256.sum',probe:'cli'},
    {file:'miilo-cli-aarch64-unknown-linux-gnu.tar.xz',checksum:'sha256.sum'}
   ]:id==='helper'?[
-   {file:`miilo-owl-${dep.version}-linux-x86_64.tar.gz`,checksum:'SHA256SUMS-native-x86_64',probe:'helper'},
+   {file:`miilo-owl-widgets-${dep.version}-linux-x86_64.tar.gz`,checksum:'SHA256SUMS',probe:'helper'},
    {file:`miilo-owl-widgets-${dep.version}-linux-aarch64.tar.gz`,checksum:'SHA256SUMS'}
   ]:[{file:`miilo-adapter-sdk-${dep.version}.crate`,checksum:'SHA256SUMS'}];
   if(JSON.stringify(dep.artifacts)!==JSON.stringify(expected))throw Error('Missing or altered runtime artifact/probe contract: '+id);
@@ -41,4 +41,24 @@ function cliContract(binary,local,version,folder){
  const after=JSON.parse(run(['--json','inbox','--state',state,'list']));
  if(after.items[0]?.extensions?.['io.miilo.intake']?.decision!=='accepted')throw Error('Published CLI did not persist Inbox decision');
 }
-module.exports={requirements,checksum,cliContract};
+
+
+function helperContract(binary,version,folder){
+ const crypto=require('node:crypto');
+ const root=path.join(folder,'helper-consent');fs.mkdirSync(root,{mode:0o700});
+ const env={...process.env,MIILO_OWL_CONFIG_DIR:path.join(root,'config')};
+ delete env.GH_TOKEN;delete env.GITHUB_TOKEN;
+ const run=args=>cp.execFileSync(binary,args,{encoding:'utf8',timeout:15000,env,stdio:['ignore','pipe','pipe']}).trim();
+ if(run(['--version'])!=='miilo-owl '+version||!Array.isArray(JSON.parse(run(['workers'])).workers))throw Error('Published helper workers contract failed');
+ const kinds=['codex','antigravity'];
+ const provider=kind=>kind+'-'+crypto.createHash('sha256').update('release-probe').digest('hex').slice(0,16);
+ const snapshot=path.join(root,'snapshot.json');
+ fs.writeFileSync(snapshot,JSON.stringify({protocolVersion:'0.1',snapshotId:'probe',cursor:'probe:1',observedAt:new Date().toISOString(),providers:kinds.map(kind=>({id:provider(kind),name:kind+' sandbox',kind:'coding_agent',health:'healthy',capabilities:{observe:['sessions'],control:[],features:{}}})),workItems:[],actors:[],attempts:[],artifacts:[],evidence:[],attention:[]}),{mode:0o600});
+ const local=path.join(root,'local.json');
+ fs.writeFileSync(local,JSON.stringify({version:2,mode:'local',snapshotFile:snapshot,sessions:kinds.map(kind=>({kind,id:'release-probe'}))}),{mode:0o600});
+ const result=JSON.parse(run(['connect-local',local]));
+ if(result.status!=='connected'||result.sessions!==2)throw Error('Published helper cannot register Codex + Antigravity');
+ const config=JSON.parse(fs.readFileSync(path.join(root,'config/config.json'),'utf8'));
+ if(config.endpoints.length!==1||config.endpoints[0].allowActions!==false||config.endpoints[0].token||config.endpoints[0].tokenFile)throw Error('Local observation registration changed authority');
+}
+module.exports={requirements,checksum,cliContract,helperContract};
