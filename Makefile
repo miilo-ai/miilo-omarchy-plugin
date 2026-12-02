@@ -91,3 +91,9 @@ check-stability: check-surface-lifecycle
 	node tools/test-stability.cjs
 
 check-native: check-stability
+
+.PHONY: check-access-recovery
+check-access-recovery:
+	node tools/test-access-recovery.cjs
+
+check-native: check-access-recovery

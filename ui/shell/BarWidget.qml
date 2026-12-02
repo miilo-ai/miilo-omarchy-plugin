@@ -12,7 +12,7 @@ Ui.BarWidget {
     readonly property bool popoutSwitchClosing: false
     readonly property var observation: feed.snapshot
     readonly property int attentionCount: observation.snapshot && observation.snapshot.attention ? observation.snapshot.attention.length : 0
-    readonly property bool unavailable: feed.stale || observation.status === "partial" || observation.status === "failed"
+    readonly property bool unavailable: dashboard.accessState === "locked" || dashboard.accessState === "unavailable" || feed.stale || observation.status === "partial" || observation.status === "failed"
     function open() { dashboard.open() }
     function close() { dashboard.close() }
     function toggle() { dashboard.toggle() }
@@ -44,7 +44,7 @@ Ui.BarWidget {
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
         bar: root.bar
-        tooltipText: root.unavailable ? "Miilo One: check connection" : root.attentionCount ? "Miilo One: " + root.attentionCount + " need attention" : "Open Miilo One"
+        tooltipText: dashboard.accessState === "locked" ? "Miilo One: unlock credentials" : root.unavailable ? "Miilo One: check connection" : root.attentionCount ? "Miilo One: " + root.attentionCount + " need attention" : "Open Miilo One"
         Accessible.role: Accessible.Button
         Accessible.name: tooltipText
         Accessible.onPressAction: root.toggle()
