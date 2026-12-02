@@ -46,6 +46,7 @@ Item {
             status("not-json");tryCompare(access,"state","unavailable");verify(!access.canUnlock);
             status('{"schemaVersion":2,"state":"ready"}');wait(100);compare(access.state,"unavailable");
             status('{"schemaVersion":1,"state":"unknown"}');wait(100);compare(access.state,"unavailable");
+            access.helper=root.scratchPath+"/missing";access.state="checking";access.refresh();tryCompare(access,"state","unavailable",7000);
             access.helper="relative-helper";compare(access.state,"unavailable");verify(!access.canUnlock);
             access.helper="";compare(access.state,"unsupported");verify(!access.canUnlock);
             compare(root.recoveries,0);
