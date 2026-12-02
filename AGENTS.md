@@ -37,3 +37,10 @@ never compensate using per-screen y offsets or padding guesses. Check every
 navigation flow at narrow/wide widths and supported text scales. UI review is
 incomplete until native geometry tests and the visible installed screen agree.
 Keep theme, controls-side and accessibility behavior consistent across screens.
+
+Runtime dependency availability is a merge and release requirement. Keep
+`runtime-dependencies.json` synchronized with installer requirements. The required
+`runtime-artifacts` check must download published binaries, verify checksums and
+exercise Inbox behavior; source checkouts and version strings are insufficient.
+Do not bypass or remove this check to unblock a release. Publish and qualify the
+missing dependency first, then rerun the gate against the unchanged candidate.

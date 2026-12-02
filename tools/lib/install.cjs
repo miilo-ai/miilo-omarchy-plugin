@@ -4,6 +4,7 @@ const path=require('node:path');
 const {execFileSync}=require('node:child_process');
 const {exists,noLinks,files,safeFile,digest,atomicCopy}=require('./files.cjs');
 const {stage}=require('./publish.cjs');
+const {requirements}=require('./runtime-contract.cjs');
 function manifestVersion(file,section) {
   const source=fs.readFileSync(file,'utf8'),start=source.indexOf('['+section+']');
   if(start<0)throw Error('Missing manifest section: '+section);
@@ -15,8 +16,9 @@ function version(binary,expected) {
   if(actual!==expected)throw Error(path.basename(binary)+' must report '+expected+'; rebuild with --rebuild first');
 }
 function install(root,args) {
-  const parent=path.dirname(root),owlVersion=manifestVersion(path.join(parent,'miilo-owl-widgets/helper/Cargo.toml'),'package');
-  const cliVersion=manifestVersion(path.join(parent,'miilo-cli/Cargo.toml'),'workspace.package');
+  const required=requirements(root);
+  const owlVersion=required.find(d=>d.id==='helper').version;
+  const cliVersion=required.find(d=>d.id==='cli').version;
   version(args.helper,'miilo-owl '+owlVersion);version(args.local,'miilo-local '+cliVersion);
   if(args.voice)version(args.voice,'miilo-voice-session 0.1.0');
   if(args.monitor)version(args.monitor,'miilo-live-monitor 0.1.0');
@@ -25,7 +27,7 @@ function install(root,args) {
   if(exists(path.join(target,'.git')))throw Error('Installed plugin is a Git checkout; reconcile before replacing');
   if(exists(target)&&JSON.parse(fs.readFileSync(path.join(target,'manifest.json'),'utf8')).id!=='io.miilo.bar')throw Error('Refusing to replace unrelated plugin');
   const managed=['ui','vendor','assets'].flatMap(folder=>files(path.join(root,folder)).map(name=>folder+'/'+name));
-  managed.push('LICENSE','sources.lock.json','uninstall.sh','manifest.json');
+  managed.push('LICENSE','sources.lock.json','uninstall.sh','manifest.json','runtime-dependencies.json');
   for(const relative of managed){safeFile(root,relative);noLinks(path.join(target,relative));}
   const binaries=[['miilo-owl',args.helper],['miilo-local',args.local]];
   if(args.voice){noLinks(path.join(args.binDir,'miilo-voice-session'));}

@@ -1,33 +1,24 @@
 # Marketplace registration
 
-Reviewed 2026-10-16. Authoritative references:
-- [Development guide](https://plugins.omarchy.org/develop.html)
-- [Publishing guide](https://plugins.omarchy.org/publish.html)
-- [Shell reference](https://github.com/omacom/omarchy/blob/quattro/docs/omarchy-shell.md)
-- [Submission form](https://github.com/omacom/omarchy-plugin-marketplace/issues/new?template=submit-plugin.yml)
-
-The marketplace needs a public repository, valid root manifest, README, license
-and safe installation/removal. Submission goes through its GitHub issue form and
-maintainer review. A listing is not a security certification.
+The existing entry is [Miilo One](https://omarchyplugins.com/plugin.html?id=io.miilo.bar).
+A published GitHub release does not automatically update its verified snapshot.
+Updates use the marketplace verification issue form with the exact upstream
+commit, followed by maintainer review. Consult the current
+[publishing guide](https://plugins.omarchy.org/publish.html).
 
 ## Release gates
 
-- [x] Independent repository and root manifest for `io.miilo.bar`.
-- [x] Entry-point files, source provenance and licenses included.
-- [x] Portable source checks and GitHub Actions defined.
-- [ ] Omarchy agent runs native validation, QML lint and interaction tests.
-- [ ] Attach sanitized screenshots from the real shell, not a mock preview.
-- [ ] Verify qualified helper/CLI artifacts are accessible with exact install steps.
-- [ ] Owner makes the intended repositories public after qualification.
-- [ ] Tag a tested revision and write its release notes.
-- [ ] Owner authorizes submission of the repository URL, category and tags.
-- [ ] Maintainer approves the listing; record the actual marketplace URL.
+Before requesting an update, qualify source and native behavior, verify published
+runtime downloads and their checksums, and publish the tested source archive.
+`runtime-dependencies.json` records the exact dependency assets. The required
+`runtime-artifacts` check exercises the published CLI's Inbox import/list/accept
+flow; it must pass independently of code-owner review overrides. The same check
+runs again before tagging and publication.
 
-Do not claim registration until approval. No marketplace submission, visibility
-change, GitHub release, AUR registration or package publication was performed.
-If an optional credential is missing, skip publication and say:
-**No release has been made**. Private source validation needs no publishing token.
+The entry uses manual setup because helper and CLI binaries must be installed
+separately. Preserve that disclosure in update requests. Marketplace verification
+is not a security audit. Report the actual approved snapshot separately from
+pending verification requests; do not claim approval based on a release alone.
 
-The repo's one supported marketplace entry is the bar widget. Its dashboard is
-nested behind that entry, not a separate declared panel. Additional shell entry
-points require an intentional manifest/lifecycle design and new acceptance tests.
+The supported marketplace entry is the bar widget. Its dashboard is nested behind
+that entry, not a separate declared panel.

@@ -1,9 +1,9 @@
-# Inbox (unreleased)
+# Inbox
 
-The new Inbox requires a compatible CLI intake build. It is not installed by
-opening these source files and is not yet part of the published 0.5.0 plugin.
+Inbox requires plugin 0.6.0 and published CLI 0.6.0 or the exact versions
+recorded by the release runtime contract. Dependencies are installed separately.
 
-Open the Miilo One menu → Inbox. Use the back arrow beside **Inbox** (or Escape)
+Click the mail icon beside the Miilo face to open Inbox. Use the back arrow beside **Inbox** (or Escape)
 to return to the robot view. Each compact task row places a status badge beside
 the ticket title. Icon buttons open the ticket, accept it or request a Factory
 handoff, and expand details; each has a tooltip and accessible name.

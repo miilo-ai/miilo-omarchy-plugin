@@ -17,3 +17,18 @@ jobs:
       - run: make check check-live check-voice
       - name: Native qualification status
         run: echo 'Source checks passed. Native Omarchy acceptance is separate; publication is reported by Version and tag / Source release.'
+
+  runtime-artifacts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Verify published runtimes and exercise Inbox
+        run: node tools/check-runtime-artifacts.cjs
+        env:
+          GH_TOKEN: ${{ github.token }}
