@@ -2,7 +2,11 @@
 
 The native UI can use an optional credential-readiness adapter. It never reads
 passwords or stored credential values. Set `MIILO_ACCESS_HELPER` in the existing
-shell process environment to an absolute executable path. Configuration is an
+shell process environment to an absolute executable path, or create
+`$XDG_CONFIG_HOME/miilo/access.json` (default `~/.config/miilo/access.json`)
+with `{"schemaVersion":1,"helper":"/absolute/path/to/helper"}`. The file is
+watched, so configuration does not depend on shell environment inheritance or
+a full desktop restart. The environment override takes precedence. Configuration is an
 owner-controlled local integration; provider names and service identities do not
 belong in the public plugin.
 

@@ -65,13 +65,13 @@ FloatingWindow {
                 activeSection: root.showingSettings ? settingsPanel.section : ""
                 onOverviewRequested: root.showOverview()
                 busy: importer.busy
+                inboxOpen: root.showingInbox
                 voiceSession: chatPanel.handsFree
                 voiceOutputPhase: chatPanel.playbackPhase
                 voiceReady: chatPanel.ready
                 onInboxRequested: { surface.closeSettings(); root.showingSettings = false; root.showingInbox = !root.showingInbox; if (root.showingInbox) intake.refresh() }
                 onLocalRequested: root.showSessions()
                 onRemoteRequested: root.showSettings("systems")
-                onRefreshRequested: root.observationFeed?root.observationFeed.refresh():surface.widget.refresh()
                 onSettingsRequested: section => root.showSettings(section)
                 onSystemsRequested: root.showSettings("filters")
                 onChatRequested: {

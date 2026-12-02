@@ -13,6 +13,8 @@ ToolButton {
     implicitHeight: implicitWidth
     padding: 5
     focusPolicy: Qt.StrongFocus
+    Keys.onReturnPressed: clicked()
+    Keys.onEnterPressed: clicked()
     Accessible.name: label
     ToolTip {
         id: tip
@@ -82,6 +84,9 @@ ToolButton {
                     c.moveTo(9, dot); c.arc(8, dot, 1, 0, Math.PI * 2);
                 }
                 c.fillStyle = c.strokeStyle; c.fill();
+            } else if (control.kind === "inbox") {
+                c.rect(2, 3, 12, 10);
+                c.moveTo(2, 3); c.lineTo(8, 8); c.lineTo(14, 3);
             } else if (control.kind === "refresh") {
                 c.arc(8, 8, 5, -0.6, 4.6); c.moveTo(13, 2); c.lineTo(13, 6); c.lineTo(9, 6);
             } else {

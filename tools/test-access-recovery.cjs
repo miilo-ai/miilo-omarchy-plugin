@@ -10,6 +10,8 @@ case "$1" in
  status) cat status.json;;
  unlock) if [ "$(cat canceled)" = true ]; then exit 1; fi; printf '%s' '{"schemaVersion":1,"state":"ready"}' > status.json;;
  snapshot|refresh) if [ -f delay ]; then sleep "$(cat delay)"; fi; cat feed.json;;
+ set-config) printf '%s' "$2" > access.json;;
+ delete-config) rm -f access.json;;
  set-status) printf '%s' "$2" > status.json;;
  set-feed) printf '%s' "$2" > feed.json;;
  delay) printf '%s' "$2" > delay;;

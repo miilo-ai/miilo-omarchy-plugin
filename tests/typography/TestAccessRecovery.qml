@@ -15,6 +15,8 @@ Item {
     QtObject {id: palette;property var typography: typeSystem;function ink(name){return name==="background"?"#18202c":"#b9d9ff"}}
     Miilo.InteractionTheme {id: theme;widget: palette}
     Item {id: panel;width:560;height:160;Miilo.RecoveryNotice {id: notice;width: parent.width;theme: theme;access: access;feed: feed}}
+    Component {id: configuredComponent;Miilo.AccessRecovery {environmentHelper:"";configurationPath:root.scratchPath+"/access.json"}}
+    Loader {id:configured;active:false;sourceComponent:configuredComponent}
     Process { id: setup; property var setupArgs: []; command: [root.scratchPath + "/helper"].concat(setup.setupArgs) }
     TestCase {
         name: "AccessRecovery"; when: true
@@ -71,6 +73,14 @@ Item {
             tryVerify(()=>!feed.busy&&!feed.pendingRefresh,2000);
             compare(feed.stale,false);
         }
+        function test_configuration_is_loaded_after_recreation_and_changes_are_observed() {
+            configure(["set-config",JSON.stringify({schemaVersion:1,helper:root.scratchPath+"/helper"})]);
+            configured.active=true;tryCompare(configured.item,"state","locked");
+            configured.active=false;wait(20);configured.active=true;tryCompare(configured.item,"state","locked");
+            configure(["set-config","bad-json"]);tryCompare(configured.item,"state","unavailable");verify(!configured.item.canUnlock);
+            configure(["delete-config"]);tryCompare(configured.item,"state","unsupported");
+            configured.active=false;
+        }
         function test_hidden_panel_reopens_with_recovered_state() {
             panel.visible=false;
             status('{"schemaVersion":1,"state":"ready"}');tryCompare(access,"state","ready");
@@ -88,6 +98,6 @@ Item {
             button.clicked();tryCompare(access,"state","ready");wait(50);
             verify(!button.visible);
         }
-        function cleanup() { console.log("ACCESS_TEST_END",qtest_results.functionName,qtest_results.failCount,access.state,access.busy);access.active=false;feed.active=false;tryCompare(access,"busy",false);}
+        function cleanup() { configured.active=false;console.log("ACCESS_TEST_END",qtest_results.functionName,qtest_results.failCount,access.state,access.busy);access.active=false;feed.active=false;tryCompare(access,"busy",false);}
     }
 }

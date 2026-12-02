@@ -1,5 +1,6 @@
 const fs=require('node:fs');
 const path=require('node:path');
+const {checkNavigationHeader}=require('./navigation.cjs');
 const {files,safeFile,digest}=require('./files.cjs');
 function localImport(root,file,item) {
   const imported=path.resolve(path.dirname(file),item),relative=path.relative(root,imported);
@@ -29,6 +30,7 @@ function check(root) {
     if(name.startsWith('vendor/')&&!pinned.has(name))throw Error('Unpinned runtime asset: '+name);
     if(!/\.(?:qml|js|owl)$/.test(name))continue;
     const file=path.join(root,name),text=fs.readFileSync(file,'utf8');
+    if(name.startsWith('ui/'))checkNavigationHeader(name,text);
     if(name.startsWith('ui/')&&text.trimEnd().split('\n').length>200)throw Error('Authored QML exceeds 200 lines: '+name);
     if(/["'](?:quickshell|qs)["']/.test(text))throw Error('Native UI must not launch a second shell: '+name);
     for(const match of text.matchAll(/^import\s+"([^"]+)"|Qt\.resolvedUrl\("([^"]+)"\)/gm))localImport(root,file,match[1]||match[2]);
