@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import checker from '../tools/lib/package-check.cjs';
 const source=path.resolve(import.meta.dirname,'..');
-function fixture(t){const root=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'miilo-package-')));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));for(const name of ['manifest.json','sources.lock.json','LICENSE','ui','vendor','assets','patches'])if(fs.existsSync(path.join(source,name)))fs.cpSync(path.join(source,name),path.join(root,name),{recursive:true});return root;}
+function fixture(t){const root=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'miilo-package-')));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));for(const name of ['manifest.json','runtime-dependencies.json','sources.lock.json','LICENSE','ui','vendor','assets','patches'])if(fs.existsSync(path.join(source,name)))fs.cpSync(path.join(source,name),path.join(root,name),{recursive:true});return root;}
 function manifest(root,mutate){const file=path.join(root,'manifest.json'),value=JSON.parse(fs.readFileSync(file,'utf8'));mutate(value);fs.writeFileSync(file,JSON.stringify(value));}
 test('valid package passes',t=>assert.doesNotThrow(()=>checker.check(fixture(t))));
 test('entry cannot escape',t=>{const root=fixture(t);manifest(root,m=>m.entryPoints.barWidget='../secret.qml');assert.throws(()=>checker.check(root),/Unsafe/);});

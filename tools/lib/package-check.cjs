@@ -1,5 +1,6 @@
 const fs=require('node:fs');
 const path=require('node:path');
+const {requirements}=require('./runtime-contract.cjs');
 const {checkNavigationHeader}=require('./navigation.cjs');
 const {files,safeFile,digest}=require('./files.cjs');
 function localImport(root,file,item) {
@@ -7,6 +8,7 @@ function localImport(root,file,item) {
   if(relative==='..'||relative.startsWith('../')||path.isAbsolute(relative)||!fs.existsSync(imported))throw Error('Missing or escaped local import: '+item);
 }
 function check(root) {
+  requirements(root);
   const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8'));
   for(const field of ['schemaVersion','id','name','version','author','license','description','kinds','entryPoints'])if(!manifest[field])throw Error('Missing manifest field: '+field);
   if(manifest.schemaVersion!==1||manifest.id!=='io.miilo.bar')throw Error('Unexpected schema or plugin identity');

@@ -7,11 +7,11 @@ import installer from '../tools/lib/install.cjs';
 const source=path.resolve(import.meta.dirname,'..');
 function fixture(t){const base=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'miilo-install-')));t.after(()=>fs.rmSync(base,{recursive:true,force:true}));
   const root=path.join(base,'miilo-omarchy-plugin');fs.mkdirSync(root);
-  for(const name of ['manifest.json','sources.lock.json','LICENSE','uninstall.sh','ui','vendor','assets'])fs.cpSync(path.join(source,name),path.join(root,name),{recursive:true});
-  for(const [name,section,version]of [['miilo-owl-widgets/helper','package','1.4.0'],['miilo-cli','workspace.package','0.2.0']]){const folder=path.join(base,name);fs.mkdirSync(folder,{recursive:true});fs.writeFileSync(path.join(folder,'Cargo.toml'),'['+section+']\nversion = "'+version+'"\n');}
+  for(const name of ['manifest.json','runtime-dependencies.json','sources.lock.json','LICENSE','uninstall.sh','ui','vendor','assets'])fs.cpSync(path.join(source,name),path.join(root,name),{recursive:true});
+  for(const [name,section,version]of [['miilo-owl-widgets/helper','package','1.7.2'],['miilo-cli','workspace.package','0.6.0']]){const folder=path.join(base,name);fs.mkdirSync(folder,{recursive:true});fs.writeFileSync(path.join(folder,'Cargo.toml'),'['+section+']\nversion = "'+version+'"\n');}
   const args={pluginDir:path.join(base,'plugins/io.miilo.bar'),binDir:path.join(base,'bin'),stateDir:path.join(base,'state'),installBinaries:true,gitMetadata:()=>''};
   const binary=(name,version)=>{const file=path.join(base,name);fs.writeFileSync(file,'#!/bin/sh\n[ "$1" = "--version" ] || exit 99\nprintf "%s\\n" "'+name+' '+version+'"\n',{mode:0o755});return file;};
-  args.helper=binary('miilo-owl','1.4.0');args.local=binary('miilo-local','0.2.0');args.cli=binary('miilo','0.2.0');
+  args.helper=binary('miilo-owl','1.7.2');args.local=binary('miilo-local','0.6.0');args.cli=binary('miilo','0.6.0');
   fs.mkdirSync(args.pluginDir,{recursive:true});fs.writeFileSync(path.join(args.pluginDir,'manifest.json'),'{"id":"io.miilo.bar"}');fs.writeFileSync(path.join(args.pluginDir,'LocalImport.qml'),'legacy UI retained');fs.writeFileSync(path.join(base,'connections.json'),'untouched');
   return {base,root,args,binary};
 }
@@ -68,4 +68,12 @@ test('rollback failure retains the old tree for recovery',t=>{
 test('unreadable source provenance stops before installation writes',t=>{
  const {root,args}=fixture(t);args.gitMetadata=()=>{throw Error('synthetic Git failure');};
  assert.throws(()=>installer.install(root,args),/synthetic Git failure/);assert.equal(fs.existsSync(args.stateDir),false);
+});
+
+test('outdated sibling manifests cannot authorize an obsolete installed CLI',t=>{
+ const {base,root,args,binary}=fixture(t);
+ fs.writeFileSync(path.join(base,'miilo-cli/Cargo.toml'),'[workspace.package]\nversion = "0.2.0"\n');
+ args.local=binary('miilo-local','0.2.0');args.cli=binary('miilo','0.2.0');
+ assert.throws(()=>installer.install(root,args),/miilo-local 0.6.0/);
+ assert.equal(fs.existsSync(args.stateDir),false);
 });
