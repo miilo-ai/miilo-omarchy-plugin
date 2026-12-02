@@ -1,6 +1,6 @@
 // Executes only self-owned published binaries, with isolated state and no accounts.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),cp=require('node:child_process');
-const {requirements,checksum,cliContract}=require('./lib/runtime-contract.cjs');
+const {requirements,checksum,cliContract,helperContract}=require('./lib/runtime-contract.cjs');
 async function download(url){
  const reply=await fetch(url,{signal:AbortSignal.timeout(60000)});
  if(!reply.ok)throw Error('Published asset unavailable: '+url+' ('+reply.status+')');
@@ -37,11 +37,7 @@ async function check(){
     const folder=path.join(scratch,dep.id),names=extract(archive,folder);
     const binary=name=>{const matches=names.filter(n=>path.posix.basename(n)===name);if(matches.length!==1)throw Error('Missing or ambiguous runtime executable: '+name);return path.join(folder,matches[0]);};
     if(spec.probe==='cli')cliContract(binary('miilo'),binary('miilo-local'),dep.version,scratch);
-    else{
-     const env={...process.env,MIILO_HOME:path.join(scratch,'helper-home'),XDG_CONFIG_HOME:path.join(scratch,'helper-config'),XDG_STATE_HOME:path.join(scratch,'helper-state')};delete env.GH_TOKEN;delete env.GITHUB_TOKEN;
-     const run=args=>cp.execFileSync(binary('miilo-owl'),args,{encoding:'utf8',env,timeout:10000}).trim();
-     if(run(['--version'])!=='miilo-owl '+dep.version||!Array.isArray(JSON.parse(run(['workers'])).workers))throw Error('Published helper contract failed');
-    }
+    else helperContract(binary('miilo-owl'),dep.version,scratch);
    }
   }
   console.log('Published dependency artifacts and real manual Inbox roundtrip passed.');
