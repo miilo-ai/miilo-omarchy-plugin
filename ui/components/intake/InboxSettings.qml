@@ -16,6 +16,23 @@ ColumnLayout {
     Miilo.TypeText { typography: root.context.theme.typography; color: root.context.theme.foreground; text: "Credential file"; visible: root.controller.transport !== "socket"; Layout.topMargin: root.context.theme.sectionGap }
     Controls.Field { context: root.context; visible: root.controller.transport !== "socket"; text: root.controller.tokenFile; placeholderText: "/path/to/private/token"; onEditingFinished: root.controller.tokenFile = text.trim() }
     Miilo.TypeText { typography: root.context.theme.typography; color: root.context.theme.foreground; Layout.fillWidth: true; wrapMode: Text.Wrap; text: "Use a Miilo-compatible intake or the CLI manual inbox. A private socket uses OS identity. HTTP stores a credential-file reference, not its contents." }
+    Miilo.TypeText { typography: root.context.theme.typography; color: root.context.theme.foreground; text: "Handoff confirmation"; Layout.topMargin: root.context.theme.sectionGap }
+    Controls.Choice {
+        objectName: "handoffConfirmationChoice"
+        context: root.context
+        model: ["Click to confirm", "Spoken confirmation", "Direct handoff"]
+        currentIndex: ["click", "spoken", "direct"].indexOf(root.controller.handoffMode)
+        onActivated: root.controller.handoffConfirmation = ["click", "spoken", "direct"][currentIndex]
+        Accessible.name: "Handoff confirmation"
+    }
+    Miilo.TypeText {
+        objectName: "handoffConfirmationHelp"
+        typography: root.context.theme.typography; color: root.context.theme.foreground
+        Layout.fillWidth: true; wrapMode: Text.Wrap
+        text: root.controller.handoffMode === "direct" ? "An explicit handoff command queues the task immediately. Voice commands use your active conversation. Provider permissions still apply."
+            : root.controller.handoffMode === "spoken" ? "Miilo names the task, then waits for a separate spoken confirmation. You can also confirm in Inbox. Confirmation expires after one minute."
+            : "Review the task in Inbox and choose Confirm handoff before it is queued."
+    }
     Controls.Toggle { context: root.context; text: "Speak arrivals during a voice session"; checked: root.controller.speakArrivals; onToggled: root.controller.speakArrivals = checked; Layout.topMargin: root.context.theme.sectionGap }
     Controls.Action { context: root.context; text: "Test connection"; enabled: root.controller.configured && !root.controller.busy; onClicked: root.controller.refresh() }
     Miilo.TypeText { typography: root.context.theme.typography; color: root.context.theme.foreground; text: root.controller.error || (!root.controller.stale ? "Connected" : ""); Layout.fillWidth: true }

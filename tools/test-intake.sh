@@ -4,10 +4,11 @@ root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 scratch=$(mktemp -d /tmp/miilo-intake-qml.XXXXXX)
 trap 'rm -rf -- "$scratch"' EXIT
 mkdir -m 700 "$scratch/runtime" "$scratch/config"
+for fixture in Inbox Handoff; do
 cat > "$scratch/shell.qml" <<QML
 import Quickshell
 import "file:$root/tests/typography" as Tests
-ShellRoot { FloatingWindow { implicitWidth: 650; implicitHeight: 600; Tests.TestInbox {} } }
+ShellRoot { FloatingWindow { implicitWidth: 650; implicitHeight: 600; Tests.Test${fixture} {} } }
 QML
 for pass in 0 1; do
   if ! env -u WAYLAND_DISPLAY XDG_RUNTIME_DIR="$scratch/runtime" XDG_CONFIG_HOME="$scratch/config" MIILO_INTAKE_PERSIST_CHECK="$pass" \
@@ -17,7 +18,9 @@ for pass in 0 1; do
     exit 1
   fi
   cat "$scratch/result"
-  rg -q 'MIILO_INBOX_OK' "$scratch/result"
-  ! rg -q 'MIILO_INBOX_FAILED|TypeError|ReferenceError|Cannot assign|Binding loop|recursive rearrange|Failed to load configuration|Failed to initialize QSettings' "$scratch/result"
+  if [[ $fixture == Inbox ]]; then sentinel=INBOX; else sentinel=HANDOFF; fi
+  rg -q "MIILO_${sentinel}_OK" "$scratch/result"
+  ! rg -q 'MIILO_INBOX_FAILED|MIILO_HANDOFF_FAILED|TypeError|ReferenceError|Cannot assign|Binding loop|recursive rearrange|Failed to load configuration|Failed to initialize QSettings' "$scratch/result"
   test -f "$scratch/config/miilo-one/intake.ini"
+done
 done

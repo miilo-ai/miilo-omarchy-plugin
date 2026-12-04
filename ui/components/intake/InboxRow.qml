@@ -16,7 +16,7 @@ ColumnLayout {
     readonly property var widget: ({ink: function() { return root.theme.foreground; }})
     property bool leftHanded: false
     property bool expanded: false
-    property bool confirmingHandoff: false
+    readonly property bool confirmingHandoff: root.controller.isPendingHandoff(root.item)
     property bool linking: false
     spacing: theme.gap
     RowLayout {
@@ -72,7 +72,7 @@ ColumnLayout {
             spacing: root.theme.gap / 2
             Miilo.ToolbarButton { objectName: "intakeOpen"; theme: root.theme; kind: "open"; label: "Open ticket"; visible: Intake.safeLink(root.item.nativeUrl); onClicked: if (!Qt.openUrlExternally(root.item.nativeUrl)) root.controller.error = "Could not open the link." }
             Miilo.ToolbarButton { objectName: "intakeAccept"; theme: root.theme; kind: "accept"; emphasized: true; label: "Accept task"; visible: !!Intake.advertised(root.item, "accept") && !Intake.available(root.item, "handoff"); enabled: Intake.available(root.item, "accept") && !root.controller.busy && !root.controller.stale; onClicked: root.controller.decide(root.item, "accept") }
-            Miilo.ToolbarButton { objectName: "intakeHandoff"; theme: root.theme; kind: "handoff"; emphasized: true; label: "Hand to Factory"; visible: Intake.available(root.item, "handoff"); enabled: !root.controller.busy && !root.controller.stale; onClicked: root.confirmingHandoff = !root.confirmingHandoff }
+            Miilo.ToolbarButton { objectName: "intakeHandoff"; theme: root.theme; kind: "handoff"; emphasized: true; label: "Hand to Factory"; visible: Intake.available(root.item, "handoff"); enabled: !root.controller.busy && !root.controller.stale; onClicked: root.controller.decide(root.item, "handoff", "manual") }
             Miilo.ToolbarButton { objectName: "intakeDetails"; theme: root.theme; kind: "more"; label: root.expanded ? "Hide details" : "Task details"; selected: root.expanded; onClicked: root.expanded = !root.expanded }
         }
     }
@@ -119,8 +119,8 @@ ColumnLayout {
         Layout.fillWidth: true
         Miilo.TypeText { typography: root.theme.typography; color: root.theme.foreground; text: "Work may already be in flight. Stop or coordinate your existing work before handing this ticket to Factory."; Layout.fillWidth: true; wrapMode: Text.Wrap }
         RowLayout {
-            Controls.Action { objectName: "intakeConfirmHandoff"; context: root; text: "Confirm handoff"; enabled: !root.controller.busy && !root.controller.stale; onClicked: { root.controller.decide(root.item, "handoff"); root.confirmingHandoff = false; } }
-            Controls.Action { context: root; text: "Cancel"; onClicked: root.confirmingHandoff = false }
+            Controls.Action { objectName: "intakeConfirmHandoff"; context: root; text: "Confirm handoff"; enabled: !root.controller.busy && !root.controller.stale; onClicked: root.controller.confirmHandoff("manual") }
+            Controls.Action { context: root; text: "Cancel"; onClicked: root.controller.cancelHandoff() }
         }
     }
     Rectangle { Layout.fillWidth: true; Layout.topMargin: root.theme.gap; implicitHeight: 1; color: root.theme.line }

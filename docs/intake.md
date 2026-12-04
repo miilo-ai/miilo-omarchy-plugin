@@ -8,7 +8,7 @@ to return to the robot view. Each compact task row places a status badge beside
 the ticket title. Icon buttons open the ticket, accept it or request a Factory
 handoff, and expand details; each has a tooltip and accessible name.
 The details control expands the summary, unavailable reason, linked work and ownership,
-Later and Dismiss controls. A handoff still requires a separate confirmation.
+Later and Dismiss controls. Handoff confirmation follows the saved interaction policy described below.
 
 The active list excludes normalized completed/cancelled work, resolved source
 items, dismissed/deferred decisions and stale undispatched entries. Running work
@@ -67,7 +67,38 @@ bash tools/test-intake-runtime.sh /absolute/path/to/miilo
 
 The first test checks the component and settings persistence across two shell
 launches. The second starts a real manual inbox and private socket, reads it
-through the actual controller, sends a synthetic voice-method acceptance and
-verifies the refreshed queued state. It uses an isolated configuration and cleans
+through the actual controller and verifies ownership changes plus a queued
+handoff for each confirmation mode, using a fresh server/state for each mode. It uses an isolated configuration and cleans
 up its server/state. It does not replace your installed plugin, record audio,
 connect a model or execute an agent task.
+
+## Handoff confirmation
+
+Choose **Settings → Inbox → Handoff confirmation**. The selection is saved under
+`[Intake]` as `handoffConfirmation` in `miilo-one/intake.ini` within the user's
+configuration directory:
+
+- `click` (**Click to confirm**, the default): a typed or dictated handoff stages
+  the task; select **Confirm handoff** in Inbox to queue it.
+- `spoken` (**Spoken confirmation**): Miilo names the task and waits for a separate
+  turn such as `confirm handoff TASK-42`. A deliberate typed confirmation or the
+  Inbox button also works. Say `cancel handoff` to discard the staged request.
+- `direct` (**Direct handoff**, explicit opt-in): an unambiguous handoff command
+  queues the advertised action immediately, without a second confirmation.
+  Dictation still comes through the existing active, unlocked voice conversation.
+
+Missing or unsupported configuration values fall back to `click`. A pending
+confirmation lasts one minute and binds the provider, task and source revisions.
+Changing the mode, connection or task, losing the advertised action, muting or
+ending voice capture, locking the session or closing the dashboard discards it.
+Changing the mode never dispatches an already-staged task automatically.
+
+These are local interaction choices. They do not override provider authorization,
+unsupported confirmation requirements, required inputs, execution limits or
+idempotency. Retrying an outcome-unknown request retains the original approved
+request identity rather than generating a new handoff.
+
+The native intake suite exercises all modes through the actual controller with
+harmless echo processes and checks persistence across isolated shell launches.
+It also covers the shared settings control and the voice-session lifecycle
+adapter. It does not record audio or launch a Factory job.

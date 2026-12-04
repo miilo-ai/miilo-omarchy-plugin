@@ -24,7 +24,11 @@ Item {
         property string chosen: ""
         function refresh() {}
         function retry() {}
-        function decide(item,action) { chosen=action }
+        property var pendingHandoff: null
+        function isPendingHandoff(item) { return pendingHandoff !== null && item.id === pendingHandoff.id }
+        function cancelHandoff() { pendingHandoff = null }
+        function confirmHandoff() { chosen = "handoff"; pendingHandoff = null }
+        function decide(item,action) { if (action === "handoff") pendingHandoff = item; else chosen=action }
     }
     Intake.InboxController { id: actualController; active: false }
     Intake.InboxPanel {id:panel;anchors.fill:parent;theme:theme;controller:controller}

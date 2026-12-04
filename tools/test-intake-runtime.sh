@@ -4,6 +4,11 @@ set -euo pipefail
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cli="${1:?Pass the absolute path to a compatible miilo test binary}"
 [[ "$cli" = /* && -x "$cli" ]] || { echo 'Use an absolute executable path'; exit 1; }
+if [[ -z "${MIILO_INTAKE_TEST_MODE:-}" ]]; then
+    for mode in click spoken direct; do MIILO_INTAKE_TEST_MODE="$mode" bash "$0" "$cli"; done
+    exit 0
+fi
+case "$MIILO_INTAKE_TEST_MODE" in click|spoken|direct) ;; *) echo 'Unknown handoff test mode' >&2; exit 1 ;; esac
 scratch=$(mktemp -d /tmp/miilo-intake-runtime.XXXXXX)
 server_pid=''
 cleanup() { if [[ -n "$server_pid" ]]; then kill -TERM "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true; fi; rm -rf -- "$scratch"; }
