@@ -74,7 +74,7 @@ connect a model or execute an agent task.
 
 ## Handoff confirmation
 
-Choose **Settings → Inbox → Handoff confirmation**. The selection is saved under
+Choose **Settings → Intake → Handoff confirmation**. The selection is saved under
 `[Intake]` as `handoffConfirmation` in `miilo-one/intake.ini` within the user's
 configuration directory:
 
