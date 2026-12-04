@@ -14,7 +14,7 @@ Quiet gaps do not end the conversation. Nearby speech can become a follow-up whi
 the session is active. Mute stops capture and requires the wake phrase again after
 explicitly unmuting. Listening pauses during synthesis and playback so the answer
 does not become another question. Mute, lock, closing the window or revoking sharing
-also cancels playback. Text replies remain available if speech fails. An empty transcription sends no model request and returns to listening; the overlay reports that no speech was recognized.
+also cancels playback. Text replies remain available if speech fails. An empty transcription sends no model request and returns to listening; the input indicator stays in Listening without opening a message panel.
 
 The single Miilo face uses the theme's muted/foreground ink to distinguish
 unconfigured/configured playback, without another toolbar icon. Active session

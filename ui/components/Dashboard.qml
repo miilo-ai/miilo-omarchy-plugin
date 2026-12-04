@@ -138,7 +138,6 @@ FloatingWindow {
             anchors { left: surface.left; right: surface.right; bottom: surface.bottom; margins: root.interactionTheme.gap * 2 }
             height: implicitHeight; z: 10
             visible: root.visible && !importer.visible
-            onSettingsRequested: root.showSettings("voice")
         }
         LocalImport {
             id: importer

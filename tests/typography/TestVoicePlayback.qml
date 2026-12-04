@@ -57,7 +57,7 @@ function test_empty_transcription_keeps_listening_without_sending(){
     voice.receive(JSON.stringify({type:"no_speech"}));
     compare(voice.armed,true);compare(voice.muted,false);
     compare(session.value("history").length,0);compare(session.busy,false);
-    verify(voice.error.indexOf("Still listening")>=0);
+    compare(voice.error,"");compare(voice.phase,"listening");compare(panel.expanded,false);
     voice.receive(JSON.stringify({type:"transcript",text:"Synthetic follow up"}));
     compare(voice.error,"");tryVerify(()=>panel.playback.busy);
 }

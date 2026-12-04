@@ -48,7 +48,7 @@ Item {
             const value = JSON.parse(line);
             if (value.type === "level" && armed && !muted && !paused && typeof value.level === "number" && isFinite(value.level)) level = Math.max(0,Math.min(1,value.level));
             else if (value.type === "state") { phase = value.phase; if (phase!=="waiting" && phase!=="listening") level=0; }
-            else if (value.type === "no_speech" && armed && !muted) { error = "No speech recognized. Still listening."; }
+            else if (value.type === "no_speech" && armed && !muted) { error = ""; phase = "listening"; }
             else if (value.type === "error") { error = value.message || "Voice session failed."; disarm(); }
             else if (value.type === "transcript" && armed && !muted && permitted && unlocked && !paused && typeof value.text === "string" && value.text.trim() && value.text.length <= 4000) {
                 error = ""; phase = "paused";
