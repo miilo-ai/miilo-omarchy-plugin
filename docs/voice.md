@@ -55,7 +55,9 @@ input. Review and Send remain explicit for text entry.
 
 ## Install
 
-Build the Rust helper with `tools/dev-relaunch.sh`. On Linux x86_64, explicitly
+Plugin 0.6.2 uses voice helper 0.1.1. Rebuild an older optional helper with
+`bash tools/dev-relaunch.sh`; updating the plugin checkout alone does not replace
+that binary. On Linux x86_64, explicitly
 run `bash tools/setup-voice.sh` to download the local wake runtime and English
 model. The script verifies fixed SHA-256 hashes before extraction. No microphone
 is opened during setup or `miilo-voice-session check`.

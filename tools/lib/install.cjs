@@ -20,7 +20,7 @@ function install(root,args) {
   const owlVersion=required.find(d=>d.id==='helper').version;
   const cliVersion=required.find(d=>d.id==='cli').version;
   version(args.helper,'miilo-owl '+owlVersion);version(args.local,'miilo-local '+cliVersion);
-  if(args.voice)version(args.voice,'miilo-voice-session 0.1.0');
+  if(args.voice)version(args.voice,'miilo-voice-session '+manifestVersion(path.join(root,'tools/voice-session/Cargo.toml'),'package'));
   if(args.monitor)version(args.monitor,'miilo-live-monitor 0.1.0');
   if(args.cli)version(args.cli,'miilo '+cliVersion);
   const target=path.resolve(args.pluginDir);noLinks(target);noLinks(args.stateDir);

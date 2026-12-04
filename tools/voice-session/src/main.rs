@@ -28,7 +28,7 @@ fn run() -> Result<(), String> {
         return Ok(());
     }
     if args.first().is_some_and(|s| s == "--version") {
-        println!("miilo-voice-session 0.1.0");
+        println!("miilo-voice-session {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
     }
     let option = |name: &str| {
