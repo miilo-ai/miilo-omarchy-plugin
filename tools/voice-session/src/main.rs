@@ -138,7 +138,11 @@ fn run() -> Result<(), String> {
                     session.pause(paused);
                     if !active {
                         active = true;
-                        session.unmute();
+                        if args.iter().any(|arg| arg == "--start-listening") {
+                            session.start_conversation();
+                        } else {
+                            session.unmute();
+                        }
                     }
                 }
                 Control::Mute => session.mute(),

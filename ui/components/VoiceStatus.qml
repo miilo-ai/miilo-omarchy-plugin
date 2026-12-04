@@ -10,6 +10,7 @@ RowLayout {
     property string outputPhase: ""
     readonly property string phase: !voice || !voice.armed ? "off" : voice.muted ? "muted" : outputPhase || voice.phase
     readonly property string label: phase==="off" ? (voice && voice.error ? "Voice unavailable" : "Voice off") : phase==="muted" ? "Muted" : phase==="waiting" ? "Wake listening" : phase==="listening" ? "Listening" : phase==="transcribing" ? "Transcribing" : phase==="speaking" ? "Speaking" : phase==="preparing_playback" ? "Preparing reply" : phase==="paused" ? "Replying" : "Starting voice"
+    readonly property bool responding: ["transcribing", "paused", "preparing_playback", "speaking"].indexOf(phase) >= 0
     signal startRequested()
     spacing: theme.gap
     ToolbarButton {
@@ -17,7 +18,7 @@ RowLayout {
         theme: root.theme; circular:true
         kind: "voice"
         label: "Ask Miilo · " + root.label
-        contentItem: MiiloSymbol { ink: root.configured ? root.theme.foreground : root.theme.widget.ink("muted") }
+        contentItem: MiiloSymbol { ink: root.responding ? root.theme.accent : root.configured ? root.theme.foreground : root.theme.widget.ink("muted") }
         onClicked: root.startRequested()
     }
     Row {

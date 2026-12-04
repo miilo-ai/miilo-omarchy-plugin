@@ -16,7 +16,7 @@ ColumnLayout {
     }
     Miilo.TypeText {
         typography: root.context.theme.typography; role: "small"; color: root.context.theme.foreground; Layout.fillWidth: true
-        text: "Click Miilo to start or stop on your current screen. Start with your wake phrase; pauses send each question and listening resumes after spoken replies. While active, nearby speech can also be sent. Messages and observed context go to your configured model. Transcription uses Superwhisper’s selected local or cloud model; spoken replies go to your speech provider."
+        text: "Click Miilo to start or stop on your current screen. Speak after it shows Listening; pauses send each question and listening resumes after spoken replies. After unmuting, say your wake phrase. While active, nearby speech can also be sent. Messages and observed context go to your configured model. Transcription uses Superwhisper’s selected local or cloud model; spoken replies go to your speech provider."
     }
     Controls.Toggle {
         context: root.context; text: "Captions"; checked: root.controller.captions

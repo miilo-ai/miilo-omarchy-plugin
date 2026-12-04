@@ -31,6 +31,7 @@ fn main() {
     if action == "run" {
         println!("{}", json!({"type":"ready"}));
         io::stdout().flush().unwrap();
+        let direct = env::args().any(|arg| arg == "--start-listening");
         let mut muted = false;
         for line in io::stdin().lock().lines() {
             let value: Value = serde_json::from_str(&line.unwrap()).unwrap();
@@ -42,7 +43,7 @@ fn main() {
             }
             println!(
                 "{}",
-                json!({"type":"state","phase":if muted {"muted"} else {"waiting"}})
+                json!({"type":"state","phase":if muted {"muted"} else if direct {"listening"} else {"waiting"}})
             );
             io::stdout().flush().unwrap();
         }

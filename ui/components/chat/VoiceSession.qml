@@ -73,7 +73,7 @@ Item {
     Component.onDestruction: disarm()
     Process {
         id: engine
-        command: root.prefix.concat([root.program,"run","--phrase",root.wakePhrase,"--silence-ms",String(root.silenceMs)]).concat(root.telemetryConfig ? ["--telemetry-config",root.telemetryConfig] : [])
+        command: root.prefix.concat([root.program,"run","--start-listening","--phrase",root.wakePhrase,"--silence-ms",String(root.silenceMs)]).concat(root.telemetryConfig ? ["--telemetry-config",root.telemetryConfig] : [])
         stdinEnabled: true
         onStarted: { if (root.armed && root.permitted && root.unlocked) root.control({type:"heartbeat",paused:root.paused}); else engine.running = false; }
         stdout: SplitParser { onRead: line => root.receive(line) }

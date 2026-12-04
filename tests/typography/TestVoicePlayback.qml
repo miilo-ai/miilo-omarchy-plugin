@@ -71,10 +71,20 @@ Item {
             compare(face.contentItem.ink,theme.foreground);faceSpy.clear();mouseClick(face);compare(faceSpy.count,1);
             status.configured=false;compare(face.contentItem.ink,palette.ink("muted"));
         }
+function test_processing_and_speech_use_the_theme_highlight(){
+    const face=findChild(status,"mainVoiceStatus");
+    fakeVoice.armed=true;fakeVoice.muted=false;status.configured=true;
+    for(const phase of ["transcribing","paused","preparing_playback","speaking"]){
+        fakeVoice.phase=phase;compare(face.contentItem.ink,theme.accent);
+    }
+    fakeVoice.phase="listening";compare(face.contentItem.ink,theme.foreground);
+    fakeVoice.muted=true;compare(face.contentItem.ink,theme.foreground);
+    fakeVoice.armed=false;fakeVoice.phase="off";
+}
         function test_saved_hands_free_starts_from_the_shared_face_entry(){
             var voice=findChild(panel,"chat-hands-free");voice.disarm();
             panel.sharing=false;voice.preferred=true;
-            panel.openConversation();tryCompare(voice,"armed",true);tryCompare(voice,"phase","waiting");
+            panel.openConversation();tryCompare(voice,"armed",true);tryCompare(voice,"phase","listening");
             compare(panel.sharing,true);voice.preferred=false;
         }
         function test_preview_requires_an_explicit_config_action(){

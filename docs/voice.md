@@ -6,7 +6,7 @@ not start capture. Click the Miilo face to start or stop on your current screen,
 without another icon, toggle or chat page. App launch and shell restart never
 automatically arm capture. Captions are optional in Voice settings and appear in
 a compact bottom overlay; they are hidden by default.
-Say the wake phrase, ask a question, then pause. Miilo detects the silence,
+Clicking the face starts listening immediately. Ask a question, then pause. Miilo detects the silence,
 transcribes the question with Superwhisper, and sends it to the selected Miilo
 chat model. Configured spoken replies play automatically. After each reply, listening resumes
 automatically; follow-up questions need no repeated wake phrase, Stop or Send.
@@ -19,6 +19,7 @@ also cancels playback. Text replies remain available if speech fails.
 The single Miilo face uses the theme's muted/foreground ink to distinguish
 unconfigured/configured playback, without another toolbar icon. Active session
 status shows Wake listening, Listening, Transcribing, Replying and Speaking.
+The face uses the theme highlight during transcription, reply preparation and speech.
 Input bars reflect measured microphone level; they are not an
 indication that speech has been understood or sent. Capture starts only after
 explicit session consent. Use the bar control or the global shortcut to mute.
@@ -39,7 +40,7 @@ Closing the window, changing the conversation target, revoking sharing, locking,
 missed safety heartbeat stops the session. It must be explicitly enabled again.
 Listening pauses while a turn is transcribing or the model is replying.
 
-Only audio after the recognized wake phrase is passed to Superwhisper. Its
+During an explicitly started conversation, spoken turns are passed to Superwhisper. After unmuting, the wake phrase is required before turns resume. Its
 selected local/cloud processing and history settings still apply. Miilo's bounded
 wake buffer stays in memory; temporary question WAV files are private and removed
 when the request ends or is discarded. Muting discards an unsent turn and rejects
