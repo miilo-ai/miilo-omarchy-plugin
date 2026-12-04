@@ -8,7 +8,7 @@ import "../../vendor/owl" as Owl
 Item {
     width:600;height:500
     Owl.MiiloTypography {id:typeSystem}
-    QtObject {id:palette;property var typography:typeSystem;function ink(name){return name==="background"?"#18202c":"#b9d9ff"}}
+    QtObject {id:palette;property var typography:typeSystem;function ink(name){return name==="background"?"#18202c":name==="accent"?"#c29eff":"#b9d9ff"}}
     QtObject {id:surface;property var widget:palette;function viewValue(name){return false}}
     Miilo.InteractionTheme {id:theme;widget:palette}
     Chat.ChatPanel {id:panel;loadVoiceSettings:false;width:600;height:500;theme:theme;surface:surface;visible:false}
@@ -75,6 +75,15 @@ function test_empty_transcription_keeps_listening_without_sending(){
             status.outputPhase="speaking";compare(status.label,"Speaking");fakeVoice.muted=true;compare(status.label,"Muted");
             status.outputPhase="";fakeVoice.armed=false;fakeVoice.phase="off";
         }
+function test_face_pulse_uses_real_input_and_honors_reduced_motion(){
+    const face=findChild(status,"mainVoiceStatus");
+    fakeVoice.armed=true;fakeVoice.muted=false;fakeVoice.phase="listening";fakeVoice.level=0;
+    tryCompare(face.contentItem,"scale",1);
+    fakeVoice.level=0.36;tryVerify(()=>face.contentItem.scale>1);
+    theme.reduceMotion=true;tryCompare(face.contentItem,"scale",1);
+    theme.reduceMotion=false;fakeVoice.phase="paused";tryCompare(face.contentItem,"scale",1);
+    fakeVoice.armed=false;fakeVoice.phase="off";fakeVoice.level=0;
+}
         function test_face_is_the_only_entry_and_config_readiness_changes_ink(){
             var face=findChild(status,"mainVoiceStatus");verify(face);status.configured=true;
             compare(face.contentItem.ink,theme.foreground);faceSpy.clear();mouseClick(face);compare(faceSpy.count,1);

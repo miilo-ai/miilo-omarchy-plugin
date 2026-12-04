@@ -20,8 +20,9 @@ The single Miilo face uses the theme's muted/foreground ink to distinguish
 unconfigured/configured playback, without another toolbar icon. Active session
 status shows Wake listening, Listening, Transcribing, Replying and Speaking.
 The face uses the theme highlight during transcription, reply preparation and speech.
-Input bars reflect measured microphone level; they are not an
-indication that speech has been understood or sent. Capture starts only after
+The face and its outline pulse with measured microphone level instead of separate
+input bars. Reduced motion suppresses scaling. Input activity is not evidence
+that speech has been understood or sent. Capture starts only after
 explicit session consent. Use the bar control or the global shortcut to mute.
 Configuration readiness is not proof of a live endpoint or active microphone.
 No setup sound is played automatically; **Test playback** is explicit. Spoken
