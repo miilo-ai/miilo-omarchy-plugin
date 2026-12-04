@@ -8,7 +8,7 @@ import "../../vendor/owl" as Owl
 Item {
     width:600;height:500
     Owl.MiiloTypography {id:typeSystem}
-    QtObject {id:palette;property var typography:typeSystem;function ink(name){return name==="background"?"#18202c":"#b9d9ff"}}
+    QtObject {id:palette;property var typography:typeSystem;function ink(name){return name==="background"?"#18202c":name==="accent"?"#c29eff":"#b9d9ff"}}
     QtObject {id:surface;property var widget:palette;function viewValue(name){return false}}
     Miilo.InteractionTheme {id:theme;widget:palette}
     Chat.ChatPanel {id:panel;loadVoiceSettings:false;width:600;height:500;theme:theme;surface:surface;visible:false}
@@ -52,6 +52,15 @@ Item {
             tryVerify(()=>playback.busy&&playback.phase==="speaking");
             voice.mute();tryCompare(playback,"busy",false);compare(voice.muted,true);
         }
+function test_empty_transcription_keeps_listening_without_sending(){
+    const voice=panel.handsFree,session=findChild(panel,"chat-session");
+    voice.receive(JSON.stringify({type:"no_speech"}));
+    compare(voice.armed,true);compare(voice.muted,false);
+    compare(session.value("history").length,0);compare(session.busy,false);
+    compare(voice.error,"");compare(voice.phase,"listening");compare(panel.expanded,false);
+    voice.receive(JSON.stringify({type:"transcript",text:"Synthetic follow up"}));
+    compare(voice.error,"");tryVerify(()=>panel.playback.busy);
+}
         function test_first_audio_starts_before_the_answer_finishes(){
             const voice=panel.handsFree,playback=panel.playback,session=findChild(panel,"chat-session");
             voice.receive(JSON.stringify({type:"transcript",text:"Slow fixture"}));
@@ -66,15 +75,34 @@ Item {
             status.outputPhase="speaking";compare(status.label,"Speaking");fakeVoice.muted=true;compare(status.label,"Muted");
             status.outputPhase="";fakeVoice.armed=false;fakeVoice.phase="off";
         }
+function test_face_pulse_uses_real_input_and_honors_reduced_motion(){
+    const face=findChild(status,"mainVoiceStatus");
+    fakeVoice.armed=true;fakeVoice.muted=false;fakeVoice.phase="listening";fakeVoice.level=0;
+    tryCompare(face.contentItem,"scale",1);
+    fakeVoice.level=0.36;tryVerify(()=>face.contentItem.scale>1);
+    theme.reduceMotion=true;tryCompare(face.contentItem,"scale",1);
+    theme.reduceMotion=false;fakeVoice.phase="paused";tryCompare(face.contentItem,"scale",1);
+    fakeVoice.armed=false;fakeVoice.phase="off";fakeVoice.level=0;
+}
         function test_face_is_the_only_entry_and_config_readiness_changes_ink(){
             var face=findChild(status,"mainVoiceStatus");verify(face);status.configured=true;
             compare(face.contentItem.ink,theme.foreground);faceSpy.clear();mouseClick(face);compare(faceSpy.count,1);
             status.configured=false;compare(face.contentItem.ink,palette.ink("muted"));
         }
+function test_processing_and_speech_use_the_theme_highlight(){
+    const face=findChild(status,"mainVoiceStatus");
+    fakeVoice.armed=true;fakeVoice.muted=false;status.configured=true;
+    for(const phase of ["transcribing","paused","preparing_playback","speaking"]){
+        fakeVoice.phase=phase;compare(face.contentItem.ink,theme.accent);
+    }
+    fakeVoice.phase="listening";compare(face.contentItem.ink,theme.foreground);
+    fakeVoice.muted=true;compare(face.contentItem.ink,theme.foreground);
+    fakeVoice.armed=false;fakeVoice.phase="off";
+}
         function test_saved_hands_free_starts_from_the_shared_face_entry(){
             var voice=findChild(panel,"chat-hands-free");voice.disarm();
             panel.sharing=false;voice.preferred=true;
-            panel.openConversation();tryCompare(voice,"armed",true);tryCompare(voice,"phase","waiting");
+            panel.openConversation();tryCompare(voice,"armed",true);tryCompare(voice,"phase","listening");
             compare(panel.sharing,true);voice.preferred=false;
         }
         function test_preview_requires_an_explicit_config_action(){

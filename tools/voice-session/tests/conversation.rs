@@ -79,3 +79,31 @@ fn quiet_gaps_do_not_end_conversation_but_mute_requires_wake_again() {
     }
     assert_eq!(session.phase, Phase::Waiting);
 }
+
+#[test]
+fn explicit_start_listens_without_a_wake_but_mute_restores_the_gate() {
+    let mut s = Session::new(
+        OneWake(usize::MAX / 2),
+        Speech,
+        Config {
+            hands_free: true,
+            wake_phrase: "hey miilo".into(),
+            silence_ms: 1000,
+        },
+    )
+    .unwrap();
+    s.start_conversation();
+    assert_eq!(s.phase, Phase::Listening);
+    question(&mut s);
+    s.completed();
+    s.pause(false);
+    question(&mut s);
+    s.mute();
+    s.pause(false);
+    s.unmute();
+    assert_eq!(s.phase, Phase::Waiting);
+    for _ in 0..100 {
+        assert!(s.feed(&[100; FRAME]).unwrap().is_none());
+    }
+    assert_eq!(s.phase, Phase::Waiting);
+}

@@ -6,7 +6,7 @@ not start capture. Click the Miilo face to start or stop on your current screen,
 without another icon, toggle or chat page. App launch and shell restart never
 automatically arm capture. Captions are optional in Voice settings and appear in
 a compact bottom overlay; they are hidden by default.
-Say the wake phrase, ask a question, then pause. Miilo detects the silence,
+Clicking the face starts listening immediately. Ask a question, then pause. Miilo detects the silence,
 transcribes the question with Superwhisper, and sends it to the selected Miilo
 chat model. Configured spoken replies play automatically. After each reply, listening resumes
 automatically; follow-up questions need no repeated wake phrase, Stop or Send.
@@ -14,13 +14,15 @@ Quiet gaps do not end the conversation. Nearby speech can become a follow-up whi
 the session is active. Mute stops capture and requires the wake phrase again after
 explicitly unmuting. Listening pauses during synthesis and playback so the answer
 does not become another question. Mute, lock, closing the window or revoking sharing
-also cancels playback. Text replies remain available if speech fails.
+also cancels playback. Text replies remain available if speech fails. An empty transcription sends no model request and returns to listening; the input indicator stays in Listening without opening a message panel.
 
 The single Miilo face uses the theme's muted/foreground ink to distinguish
 unconfigured/configured playback, without another toolbar icon. Active session
 status shows Wake listening, Listening, Transcribing, Replying and Speaking.
-Input bars reflect measured microphone level; they are not an
-indication that speech has been understood or sent. Capture starts only after
+The face uses the theme highlight during transcription, reply preparation and speech.
+The face and its outline pulse with measured microphone level instead of separate
+input bars. Reduced motion suppresses scaling. Input activity is not evidence
+that speech has been understood or sent. Capture starts only after
 explicit session consent. Use the bar control or the global shortcut to mute.
 Configuration readiness is not proof of a live endpoint or active microphone.
 No setup sound is played automatically; **Test playback** is explicit. Spoken
@@ -39,7 +41,7 @@ Closing the window, changing the conversation target, revoking sharing, locking,
 missed safety heartbeat stops the session. It must be explicitly enabled again.
 Listening pauses while a turn is transcribing or the model is replying.
 
-Only audio after the recognized wake phrase is passed to Superwhisper. Its
+During an explicitly started conversation, spoken turns are passed to Superwhisper. After unmuting, the wake phrase is required before turns resume. Its
 selected local/cloud processing and history settings still apply. Miilo's bounded
 wake buffer stays in memory; temporary question WAV files are private and removed
 when the request ends or is discarded. Muting discards an unsent turn and rejects
@@ -53,7 +55,9 @@ input. Review and Send remain explicit for text entry.
 
 ## Install
 
-Build the Rust helper with `tools/dev-relaunch.sh`. On Linux x86_64, explicitly
+Plugin 0.6.2 uses voice helper 0.1.1. Rebuild an older optional helper with
+`bash tools/dev-relaunch.sh`; updating the plugin checkout alone does not replace
+that binary. On Linux x86_64, explicitly
 run `bash tools/setup-voice.sh` to download the local wake runtime and English
 model. The script verifies fixed SHA-256 hashes before extraction. No microphone
 is opened during setup or `miilo-voice-session check`.

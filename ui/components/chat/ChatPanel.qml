@@ -25,7 +25,6 @@ FocusScope {
     readonly property var context: ({theme: theme, widget: surface.widget})
     readonly property bool expanded: overlayVisible && (composing || captions || !!session.value("error") || !!playback.error || !!handsFree.error)
     implicitHeight: expanded ? form.implicitHeight + theme.gap * 2 : 0
-    signal settingsRequested()
     signal closed()
     function openConversation() {
         session.probe();
@@ -71,20 +70,9 @@ FocusScope {
         onAnswerDelta: text => playback.append(text, false)
         onTurnFinished: complete => { if (complete) playback.append("", true); else playback.cancel(); }
     }
-    Rectangle {
-        anchors.fill: parent; visible: root.expanded
-        color: root.theme.surface; radius: root.theme.radius
-        border.color: root.theme.line; border.width: 1
-    }
     ColumnLayout {
         id: form; anchors { left: parent.left; right: parent.right; top: parent.top; margins: root.theme.gap }
         visible: root.expanded; spacing: root.theme.gap
-        RowLayout {
-            Layout.fillWidth: true
-            Miilo.TypeText { typography: root.theme.typography; color: root.theme.foreground; text: "Miilo"; Layout.fillWidth: true }
-            Miilo.ToolbarButton { theme: root.theme; kind: "settings"; label: "Voice settings"; onClicked: root.settingsRequested() }
-            Controls.Action { context: root.context; text: "Hide"; onClicked: { root.composing = false; root.captions = false; session.dismissError(); playback.error = ""; handsFree.error = ""; } }
-        }
         Miilo.TypeText {
             objectName: "chat-caption"; visible: root.captions; Layout.fillWidth: true
             typography: root.theme.typography; color: root.theme.foreground

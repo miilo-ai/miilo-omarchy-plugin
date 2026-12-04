@@ -48,9 +48,10 @@ Item {
             const value = JSON.parse(line);
             if (value.type === "level" && armed && !muted && !paused && typeof value.level === "number" && isFinite(value.level)) level = Math.max(0,Math.min(1,value.level));
             else if (value.type === "state") { phase = value.phase; if (phase!=="waiting" && phase!=="listening") level=0; }
+            else if (value.type === "no_speech" && armed && !muted) { error = ""; phase = "listening"; }
             else if (value.type === "error") { error = value.message || "Voice session failed."; disarm(); }
             else if (value.type === "transcript" && armed && !muted && permitted && unlocked && !paused && typeof value.text === "string" && value.text.trim() && value.text.length <= 4000) {
-                phase = "paused";
+                error = ""; phase = "paused";
                 transcript(value.text, typeof value.traceparent === "string" ? value.traceparent : "");
             }
         } catch (_) { error = "Invalid voice-session response."; disarm(); }
@@ -73,7 +74,7 @@ Item {
     Component.onDestruction: disarm()
     Process {
         id: engine
-        command: root.prefix.concat([root.program,"run","--phrase",root.wakePhrase,"--silence-ms",String(root.silenceMs)]).concat(root.telemetryConfig ? ["--telemetry-config",root.telemetryConfig] : [])
+        command: root.prefix.concat([root.program,"run","--start-listening","--phrase",root.wakePhrase,"--silence-ms",String(root.silenceMs)]).concat(root.telemetryConfig ? ["--telemetry-config",root.telemetryConfig] : [])
         stdinEnabled: true
         onStarted: { if (root.armed && root.permitted && root.unlocked) root.control({type:"heartbeat",paused:root.paused}); else engine.running = false; }
         stdout: SplitParser { onRead: line => root.receive(line) }

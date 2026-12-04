@@ -97,9 +97,9 @@ paint-budget and wall-clock-speed assertions in the canvas-clock fixture.
 
 ## Action placement
 
-Action groups follow the saved Controls side in Appearance: right handed places
-commands on the right, left handed places them on the left. Do not infer this
-preference from desktop/phone typography. Keep related actions such as Import and
+Native desktop action groups place commands on the right and do not expose
+handedness settings. Preserve the existing saved preference for non-native
+consumers; those layouts continue to honor their configured controls side. Keep related actions such as Import and
 Cancel together, and apply the same preference to card overflow and confirmation
 commands. Navigation tabs retain their own grouping and must reserve enough width
 for the entire label and counter; move groups onto separate rows before clipping.

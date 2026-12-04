@@ -97,7 +97,7 @@ FocusScope {
                         visible: root.section === "systems" || root.section === "chat" || root.section === "pair"
                         Layout.fillWidth: true; spacing: 8
                         TypeText { typography: root.theme.typography; role: "small"; Layout.fillWidth: true; text: root.section === "chat" ? "Configure your model endpoint and credential reference." : root.section === "pair" ? "Create an invitation on the sharing computer with miilo local pair invite. Compare both codes before host approval. Only selected observations are shared." : "Connect a remote system using its endpoint and an @credential-file reference."; color: root.theme.foreground }
-                        Controls.Action { context: root; Layout.alignment: root.read("leftHanded") === true ? Qt.AlignLeft : Qt.AlignRight; text: root.configuring ? "Close setup" : "Configure"; primary: true; onClicked: root.configuring = !root.configuring }
+                        Controls.Action { context: root; Layout.alignment: Qt.AlignRight; text: root.configuring ? "Close setup" : "Configure"; primary: true; onClicked: root.configuring = !root.configuring }
                         Loader {
                             objectName: "setupTerminalLoader"
                             Layout.fillWidth: true; Layout.preferredHeight: active ? Math.max(180, root.height * 0.6) : 0

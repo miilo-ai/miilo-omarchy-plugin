@@ -45,6 +45,13 @@ impl<W: WakeDetector, V: ActivityDetector> Session<W, V> {
         self.clear();
         self.phase = Phase::Muted;
     }
+    pub fn start_conversation(&mut self) {
+        self.unmute();
+        self.engaged = true;
+        if !self.gate.paused {
+            self.phase = self.ready_phase();
+        }
+    }
     pub fn unmute(&mut self) {
         self.engaged = false;
         self.gate.muted = false;

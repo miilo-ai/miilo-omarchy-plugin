@@ -5,7 +5,7 @@
     {
       "source": "70-miilo-fleet.owl",
       "path": "assets/70-miilo-fleet.owl",
-      "sha256": "0014e30899dabc7d6b4736f63fb261b7676e914e47a3556afa39d05173b2616c",
+      "sha256": "06cf735c6addddeae988ee718bf357b5a291edf0ef4855ad5a4e4f0893211562",
       "patches": [
         "patches/presentation-consistency.patch",
         "patches/desktop-density.patch",
@@ -24,7 +24,8 @@
         "patches/native-overview-controls.patch",
         "patches/viewport-fleet-capacity.patch",
         "patches/native-voice-ownership.patch",
-        "patches/provider-detail-health.patch"
+        "patches/provider-detail-health.patch",
+        "patches/native-desktop-controls.patch"
       ]
     },
     {

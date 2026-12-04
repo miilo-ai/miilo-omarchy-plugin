@@ -1,0 +1,71 @@
+diff --git a/70-miilo-fleet.owl b/70-miilo-fleet.owl
+index 26533e8..e484277 100644
+--- a/70-miilo-fleet.owl
++++ b/70-miilo-fleet.owl
+@@ -46,6 +46,7 @@ widget "miilo" {
+   state needsOnly = false
+   state agentsOpen = false
+   state leftHanded = false persist
++  let controlsLeftHanded = leftHanded && !nativeControls
+   state previewRobots = false
+   state robotColors = [] persist
+   state colorAgent = ""
+@@ -174,10 +175,10 @@ widget "miilo" {
+         fill: width
+         gap: 4
+         align: center
+-        if !leftHanded { Spacer { weight: 1 } }
++        if !controlsLeftHanded { Spacer { weight: 1 } }
+         if focused != null { Box { width: 44; height: toolbarHeight; align: center; onTap: { selectedWork = ""; proposed = ""; evidenceOpen = false; reply = requestPending ? reply : "" } ToolbarIcon { kind: "back" } } }
+         else if actor != null { Box { width: 44; height: toolbarHeight; align: center; onTap: { selectedActor = ""; renameOpen = false } ToolbarIcon { kind: "back" } } }
+-        if leftHanded { Spacer { weight: 1 } }
++        if controlsLeftHanded { Spacer { weight: 1 } }
+       }
+     }
+     if !configured {
+@@ -216,7 +217,7 @@ widget "miilo" {
+       if len(selectableProviders) <= 1 { Text { text: "All connected systems are shown."; style: small; color: muted } }
+       } else if setupSection == "appearance" {
+       RobotAppearance { }
+-      Button { text: leftHanded ? "Controls: left hand" : "Controls: right hand"; onTap: leftHanded = !leftHanded }
++      if !nativeControls { Button { text: leftHanded ? "Controls: left hand" : "Controls: right hand"; onTap: leftHanded = !leftHanded } }
+       Button { text: previewRobots ? "Hide preview robots" : "Show preview robots"; onTap: previewRobots = !previewRobots }
+       } else {
+       Text { text: "Use an @credential-file reference for remote access. Local sessions are available from Add system."; style: small; color: muted; maxLines: 3 }
+@@ -285,9 +286,9 @@ widget "miilo" {
+     if len(list) > pageSize {
+       Row {
+         fill: width
+-        if !leftHanded { Spacer { weight: 1 } }
++        if !controlsLeftHanded { Spacer { weight: 1 } }
+         Button { text: "+${len(list) - pageSize} more"; onTap: pageSize = pageSize + 5 }
+-        if leftHanded { Spacer { weight: 1 } }
++        if controlsLeftHanded { Spacer { weight: 1 } }
+       }
+     }
+   }
+@@ -406,10 +407,10 @@ widget "miilo" {
+           Row {
+             fill: width
+             gap: 6
+-            if !leftHanded { Spacer { weight: 1 } }
++            if !controlsLeftHanded { Spacer { weight: 1 } }
+             Button { text: "Confirm"; color: accent; onTap: { requestPending = true; replyWork = proposalWork; replyRevision = proposalRevision; reply = run("miilo-owl action ${sh(proposalWork)} ${sh(proposed)} ${sh(proposalRevision)}"); reply = "pending"; proposed = "" } }
+             Button { text: "Cancel"; onTap: proposed = "" }
+-            if leftHanded { Spacer { weight: 1 } }
++            if controlsLeftHanded { Spacer { weight: 1 } }
+           }
+         } else {
+           Text { text: "Task changed. Review again."; style: small; color: muted }
+@@ -784,9 +785,9 @@ widget "miilo" {
+       if len(items) > visibleLimit {
+         Row {
+           fill: width
+-          if !leftHanded { Spacer { weight: 1 } }
++          if !controlsLeftHanded { Spacer { weight: 1 } }
+           Button { text: "View more"; width: 84; height: 24; scale: 0.85; color: accent; onTap: { inspectionView = "orbit"; expandedSystem = provider.id; workflowActor = ""; pageSize = 12 } }
+-          if leftHanded { Spacer { weight: 1 } }
++          if controlsLeftHanded { Spacer { weight: 1 } }
+         }
+       }
+     }

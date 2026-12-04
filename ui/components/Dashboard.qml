@@ -25,6 +25,7 @@ FloatingWindow {
         onDecisionCompleted: message => chatPanel.speakStatus(message)
         onTasksArrived: count => { if (speakArrivals) chatPanel.speakStatus(count === 1 ? "A new task arrived." : count + " new tasks arrived."); }
     }
+    Intake.HandoffSessionGuard { controller: intake; session: chatPanel.handsFree }
     property bool sessionUnlocked: false
     readonly property string accessState: credentialAccess.state
     AccessRecovery { id: credentialAccess; active: root.sessionUnlocked; onRecovered: if(root.observationFeed)root.observationFeed.refresh() }
@@ -84,7 +85,6 @@ FloatingWindow {
             }
             RecoveryNotice {
                 id: recovery; theme: root.interactionTheme; access: credentialAccess; feed: root.observationFeed
-                leftHanded: {var revision=surface.widget.generation;return surface.viewValue("leftHanded")===true;}
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: root.interactionTheme.gap * 2; rightMargin: root.interactionTheme.gap * 2 }
             }
         }
@@ -117,7 +117,6 @@ FloatingWindow {
         Intake.InboxPanel {
             anchors.fill: surface; anchors.margins: root.interactionTheme.gap * 2
             theme: root.interactionTheme; controller: intake
-            leftHanded: { var revision = surface.widget.generation; return surface.viewValue("leftHanded") === true }
             visible: root.showingInbox && !root.showingSettings && !importer.visible
             onBackRequested: root.showOverview()
             onSettingsRequested: root.showSettings("intake")
@@ -139,11 +138,9 @@ FloatingWindow {
             anchors { left: surface.left; right: surface.right; bottom: surface.bottom; margins: root.interactionTheme.gap * 2 }
             height: implicitHeight; z: 10
             visible: root.visible && !importer.visible
-            onSettingsRequested: root.showSettings("voice")
         }
         LocalImport {
             id: importer
-            leftHanded: { var revision = surface.widget.generation; return surface.viewValue("leftHanded") === true }
             anchors.fill: surface
             widget: surface.widget
             theme: root.interactionTheme
@@ -156,6 +153,8 @@ FloatingWindow {
             }
         }
     }
-    onVisibleChanged: if (visible && surface.widget.program)
-        surface.widget.openScreen()
+    onVisibleChanged: {
+        if (visible && surface.widget.program) surface.widget.openScreen();
+        if (!visible) intake.cancelHandoff();
+    }
 }
