@@ -85,7 +85,6 @@ FloatingWindow {
             }
             RecoveryNotice {
                 id: recovery; theme: root.interactionTheme; access: credentialAccess; feed: root.observationFeed
-                leftHanded: {var revision=surface.widget.generation;return surface.viewValue("leftHanded")===true;}
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: root.interactionTheme.gap * 2; rightMargin: root.interactionTheme.gap * 2 }
             }
         }
@@ -118,7 +117,6 @@ FloatingWindow {
         Intake.InboxPanel {
             anchors.fill: surface; anchors.margins: root.interactionTheme.gap * 2
             theme: root.interactionTheme; controller: intake
-            leftHanded: { var revision = surface.widget.generation; return surface.viewValue("leftHanded") === true }
             visible: root.showingInbox && !root.showingSettings && !importer.visible
             onBackRequested: root.showOverview()
             onSettingsRequested: root.showSettings("intake")
@@ -144,7 +142,6 @@ FloatingWindow {
         }
         LocalImport {
             id: importer
-            leftHanded: { var revision = surface.widget.generation; return surface.viewValue("leftHanded") === true }
             anchors.fill: surface
             widget: surface.widget
             theme: root.interactionTheme

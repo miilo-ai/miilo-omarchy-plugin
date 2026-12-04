@@ -52,6 +52,15 @@ Item {
             tryVerify(()=>playback.busy&&playback.phase==="speaking");
             voice.mute();tryCompare(playback,"busy",false);compare(voice.muted,true);
         }
+function test_empty_transcription_keeps_listening_without_sending(){
+    const voice=panel.handsFree,session=findChild(panel,"chat-session");
+    voice.receive(JSON.stringify({type:"no_speech"}));
+    compare(voice.armed,true);compare(voice.muted,false);
+    compare(session.value("history").length,0);compare(session.busy,false);
+    verify(voice.error.indexOf("Still listening")>=0);
+    voice.receive(JSON.stringify({type:"transcript",text:"Synthetic follow up"}));
+    compare(voice.error,"");tryVerify(()=>panel.playback.busy);
+}
         function test_first_audio_starts_before_the_answer_finishes(){
             const voice=panel.handsFree,playback=panel.playback,session=findChild(panel,"chat-session");
             voice.receive(JSON.stringify({type:"transcript",text:"Slow fixture"}));

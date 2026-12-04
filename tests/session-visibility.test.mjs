@@ -138,11 +138,11 @@ const restored = scene(factory,preference.instance.persisted());
 assert.equal(restored.get('detailTaskLimit'),8,'Detail preference survives a new surface instance');
 
 // Action alignment follows the persisted controls preference, in both directions.
-for (const leftHanded of [false,true]) {
-  const actions = scene(factory,{leftHanded}), nodes = actions.render();
+for (const nativeControls of [false,true]) for (const leftHanded of [false,true]) {
+  const actions = scene(factory,{leftHanded}); actions.set("nativeControls",nativeControls); const nodes = actions.render();
   const row = nodes.find(n=>n.kind==='Row'&&n.c?.some(c=>c.kind==='Button'&&c.p.text==='View more'));
   assert(row);
-  assert.equal(row.c[leftHanded?row.c.length-1:0].kind,'Spacer');
+  assert.equal(row.c[leftHanded && !nativeControls?row.c.length-1:0].kind,'Spacer');
   const button = row.c.find(c=>c.kind==='Button');
   assert.equal(button.p.scale,0.85);
   assert.equal(button.p.height,24);

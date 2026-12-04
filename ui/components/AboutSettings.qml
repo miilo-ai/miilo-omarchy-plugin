@@ -55,7 +55,7 @@ ColumnLayout {
         objectName: "aboutLinks"
         columns: root.width >= website.implicitWidth + sponsor.implicitWidth + columnSpacing ? 2 : 1
         columnSpacing: 8; rowSpacing: 8
-        Layout.alignment: root.context.read("leftHanded") === true ? Qt.AlignLeft : Qt.AlignRight
+        Layout.alignment: Qt.AlignRight
         AboutLink {
             id: website
             objectName: "aboutWebsite"

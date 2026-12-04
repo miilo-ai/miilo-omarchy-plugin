@@ -137,8 +137,8 @@ impl Request {
                         .as_str()
                         .ok_or("No transcript returned.")?
                         .trim();
-                    if text.is_empty() || text.len() > 4000 {
-                        return Err("No usable transcript returned.".into());
+                    if text.len() > 4000 {
+                        return Err("Transcript exceeds the supported length.".into());
                     }
                     return Ok(Some(text.to_string()));
                 }

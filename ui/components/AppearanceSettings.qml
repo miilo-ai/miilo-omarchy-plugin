@@ -15,7 +15,6 @@ ColumnLayout {
     SettingsChoice { context: root.context; label: "Personality"; stateKey: "robotPersonality"; options: ["Calm", "Expressive"]; values: ["calm", "expressive"] }
     SettingsChoice { context: root.context; label: "Motion"; stateKey: "robotMotion"; options: ["Full", "Reduced", "Off"]; values: ["full", "reduced", "off"] }
     SettingsChoice { context: root.context; visible: root.context.read("robotMotion") !== "off"; label: "Pace"; stateKey: "robotPace"; options: ["Slow", "Normal", "Lively"]; values: ["slow", "normal", "lively"] }
-    Controls.Toggle {context:root.context;text:"Left-handed controls";checked:root.context.read("leftHanded")===true;onClicked:root.context.write("leftHanded",checked)}
     Controls.Toggle {context:root.context;text:"Preview robots";checked:root.context.read("previewRobots")===true;onClicked:root.context.write("previewRobots",checked)}
     TypeText {
         typography: root.context.theme.typography; role: "body"

@@ -7,26 +7,15 @@ use miilo_voice_session::{
     application::Session,
     domain::{Config, Phase},
 };
-use serde::Deserialize;
+mod control;
+use control::{Control, emit};
 use std::{
-    io::{self, BufRead, Read, Write},
+    io::{self, BufRead, Read},
     path::PathBuf,
     sync::mpsc,
     time::{Duration, Instant},
 };
 
-#[derive(Deserialize)]
-#[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
-enum Control {
-    Heartbeat { paused: bool },
-    Mute,
-    Unmute,
-    Stop,
-}
-fn emit(value: serde_json::Value) {
-    println!("{value}");
-    let _ = io::stdout().flush();
-}
 fn main() {
     if let Err(error) = run() {
         emit(serde_json::json!({"type":"error","message":error}));
@@ -165,13 +154,21 @@ fn run() -> Result<(), String> {
             if let Some(job) = &mut request
                 && let Some(text) = job.poll()?
             {
+                let empty = text.trim().is_empty();
                 if session.gate.accepts(job.generation) {
-                    emit(
-                        serde_json::json!({"type":"transcript","text":text,"traceparent":job.trace_parent}),
-                    );
+                    if empty {
+                        emit(serde_json::json!({"type":"no_speech"}));
+                    } else {
+                        emit(
+                            serde_json::json!({"type":"transcript","text":text,"traceparent":job.trace_parent}),
+                        );
+                    }
                 }
                 request = None;
                 session.completed();
+                if empty {
+                    session.pause(false);
+                }
             }
         } else if active {
             if capture.is_none() {

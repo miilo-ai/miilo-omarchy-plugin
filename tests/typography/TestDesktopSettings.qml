@@ -71,6 +71,15 @@ Item {
             var clock = robot.clock; wait(60); compare(robot.clock,clock);
             loading.visible = false; compare(robot.active,false);
         }
+function test_desktop_has_no_handedness_switch(){
+    state.setViewState("leftHanded",true);
+    function scan(item){
+        verify(item.text!=="Left-handed controls");
+        for(const child of item.children || []) scan(child);
+    }
+    scan(panel);compare(state.values.leftHanded,true);
+    state.setViewState("leftHanded",false);
+}
         function test_detail_task_limit() {
             var limit = findChild(panel,"detailTaskLimitSetting"); verify(limit);
             compare(limit.currentIndex,1);
