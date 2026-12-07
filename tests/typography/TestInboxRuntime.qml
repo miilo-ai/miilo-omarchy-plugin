@@ -19,7 +19,7 @@ function resolveDecision(text, method) {
 }
 function test_real_socket_read_decision_and_refresh() {
 
-            controller.handoffConfirmation = Quickshell.env("MIILO_INTAKE_TEST_MODE") || "click";
+            controller.actionConfirmation = Quickshell.env("MIILO_INTAKE_TEST_MODE") || "click";
             controller.transport = "socket";
             controller.socketFile = Quickshell.env("MIILO_INTAKE_TEST_SOCKET");
             controller.active = true;

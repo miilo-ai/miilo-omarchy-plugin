@@ -4,6 +4,8 @@ root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 scratch=$(mktemp -d /tmp/miilo-intake-qml.XXXXXX)
 trap 'rm -rf -- "$scratch"' EXIT
 mkdir -m 700 "$scratch/runtime" "$scratch/config"
+mkdir -p "$scratch/config/miilo-one"
+printf '[Intake]\nhandoffConfirmation=direct\n' > "$scratch/config/miilo-one/intake.ini"
 for fixture in Inbox Handoff IntakeTransport; do
 cat > "$scratch/shell.qml" <<QML
 import Quickshell

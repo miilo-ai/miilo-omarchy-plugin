@@ -27,7 +27,7 @@ Item {
             controller.retryArguments=["list"];controller.retry();wait(100);compare(started.count,0);
         }
 function test_mutation_and_retry_are_blocked_before_cli_launch(){
-    controller.handoffConfirmation="direct";
+    controller.actionConfirmation="direct";
     controller.items=[{providerId:"synthetic",id:"task",revision:"one",health:"healthy",extensions:{"io.miilo.intake":{version:1,source:{connectionId:"test",externalId:"TASK-1",revision:"one"},workflowId:"test",synchronization:"not_required",decision:"pending",execution:"not_started"}},actions:[{id:"intake.accept",available:true,risk:"bounded",confirmation:"explicit"}]}];
     controller.stale=false;verify(controller.receiveText("accept TASK-1","voice"));
     wait(100);compare(started.count,0);compare(controller.busy,false);
@@ -35,7 +35,7 @@ function test_mutation_and_retry_are_blocked_before_cli_launch(){
 }
 function test_staged_confirmations_cannot_bypass_transport_policy(){
     for(const mode of ["click","spoken"]){
-        controller.invalidateConnection();controller.handoffConfirmation=mode;
+        controller.invalidateConnection();controller.actionConfirmation=mode;
         controller.items=[{providerId:"synthetic",id:"task",revision:"one",health:"healthy",extensions:{"io.miilo.intake":{version:1,source:{connectionId:"test",externalId:"TASK-1",revision:"one"},workflowId:"test",synchronization:"not_required",decision:"pending",execution:"not_started"}},actions:[{id:"intake.accept",available:true,risk:"bounded",confirmation:"explicit"}]}];
         controller.stale=false;controller.receiveText("accept TASK-1","voice");
         verify(controller.pendingDecision!==null);
