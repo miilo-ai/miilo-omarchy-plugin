@@ -33,12 +33,25 @@ function test_mutation_and_retry_are_blocked_before_cli_launch(){
     wait(100);compare(started.count,0);compare(controller.busy,false);
     controller.retry();wait(100);compare(started.count,0);
 }
+function test_staged_confirmations_cannot_bypass_transport_policy(){
+    for(const mode of ["click","spoken"]){
+        controller.invalidateConnection();controller.handoffConfirmation=mode;
+        controller.items=[{providerId:"synthetic",id:"task",revision:"one",health:"healthy",extensions:{"io.miilo.intake":{version:1,source:{connectionId:"test",externalId:"TASK-1",revision:"one"},workflowId:"test",synchronization:"not_required",decision:"pending",execution:"not_started"}},actions:[{id:"intake.accept",available:true,risk:"bounded",confirmation:"explicit"}]}];
+        controller.stale=false;controller.receiveText("accept TASK-1","voice");
+        verify(controller.pendingDecision!==null);
+        if(mode==="click")controller.confirmDecision("manual");
+        else controller.receiveText("confirm acceptance TASK-1","voice");
+        wait(100);compare(started.count,0);compare(controller.busy,false);
+    }
+}
         function test_toggle_allows_only_its_exact_endpoint_and_can_be_revoked(){
             const toggle=findChild(settings,"allowUnencryptedHttp");verify(toggle.visible);compare(toggle.checked,false);
             mouseClick(toggle);compare(controller.allowUnencryptedHttp,true);
             controller.refresh();tryCompare(started,"count",1);tryCompare(controller,"busy",false);
-            controller.endpoint="http://other-factory.test:3710";
-            compare(controller.allowUnencryptedHttp,false);controller.refresh();wait(100);compare(started.count,1);
+for(const endpoint of ["http://other-factory.test:3710","http://factory.test:3711","http://factory.test:3710/v2"]){
+    controller.endpoint=endpoint;compare(controller.allowUnencryptedHttp,false);
+    controller.refresh();wait(100);compare(started.count,1);
+}
             controller.endpoint="http://factory.test:3710";compare(controller.allowUnencryptedHttp,true);
             mouseClick(toggle);compare(controller.allowUnencryptedHttp,false);
             controller.refresh();wait(100);compare(started.count,1);
