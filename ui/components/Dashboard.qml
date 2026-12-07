@@ -25,7 +25,7 @@ FloatingWindow {
         onDecisionCompleted: message => chatPanel.speakStatus(message)
         onTasksArrived: count => { if (speakArrivals) chatPanel.speakStatus(count === 1 ? "A new task arrived." : count + " new tasks arrived."); }
     }
-    Intake.HandoffSessionGuard { controller: intake; session: chatPanel.handsFree }
+    Intake.DecisionSessionGuard { controller: intake; session: chatPanel.handsFree }
     property bool sessionUnlocked: false
     readonly property string accessState: credentialAccess.state
     AccessRecovery { id: credentialAccess; active: root.sessionUnlocked; onRecovered: if(root.observationFeed)root.observationFeed.refresh() }
@@ -155,6 +155,6 @@ FloatingWindow {
     }
     onVisibleChanged: {
         if (visible && surface.widget.program) surface.widget.openScreen();
-        if (!visible) intake.cancelHandoff();
+        if (!visible) intake.cancelDecision();
     }
 }

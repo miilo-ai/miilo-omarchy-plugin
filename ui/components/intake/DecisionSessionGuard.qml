@@ -7,7 +7,7 @@ Item {
     required property var session
     Connections {
         target: root.session
-        function onArmedChanged() { if (!root.session.armed) root.controller.cancelHandoff(); }
-        function onMutedChanged() { if (root.session.muted) root.controller.cancelHandoff(); }
+        function onArmedChanged() { if (!root.session.armed) root.controller.cancelDecision(); }
+        function onMutedChanged() { if (root.session.muted) root.controller.cancelDecision(); }
     }
 }

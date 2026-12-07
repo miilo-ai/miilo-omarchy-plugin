@@ -5,7 +5,7 @@ root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cli="${1:?Pass the absolute path to a compatible miilo test binary}"
 [[ "$cli" = /* && -x "$cli" ]] || { echo 'Use an absolute executable path'; exit 1; }
 if [[ -z "${MIILO_INTAKE_TEST_MODE:-}" ]]; then
-    for mode in click spoken direct; do MIILO_INTAKE_TEST_MODE="$mode" bash "$0" "$cli"; done
+    for mode in click spoken direct; do for kind in Inbox Accept; do MIILO_INTAKE_TEST_MODE="$mode" MIILO_INTAKE_TEST_KIND="$kind" bash "$0" "$cli"; done; done
     exit 0
 fi
 case "$MIILO_INTAKE_TEST_MODE" in click|spoken|direct) ;; *) echo 'Unknown handoff test mode' >&2; exit 1 ;; esac
@@ -25,7 +25,7 @@ test -S "$scratch/socket/api.sock"
 cat > "$scratch/shell.qml" <<QML
 import Quickshell
 import "file:$root/tests/typography" as Tests
-ShellRoot { FloatingWindow { implicitWidth: 650; implicitHeight: 600; Tests.TestInboxRuntime {} } }
+ShellRoot { FloatingWindow { implicitWidth: 650; implicitHeight: 600; Tests.Test${MIILO_INTAKE_TEST_KIND:-Inbox}Runtime {} } }
 QML
 env -u WAYLAND_DISPLAY XDG_RUNTIME_DIR="$scratch/runtime" XDG_CONFIG_HOME="$scratch/config" \
   MIILO_INTAKE_TEST_CLI="$cli" MIILO_INTAKE_TEST_SOCKET="$scratch/socket/api.sock" \

@@ -5,6 +5,7 @@ import QtQuick.Controls
 import ".." as Miilo
 import "../onboarding/controls" as Controls
 import "IntakeState.js" as Intake
+import "DecisionPolicy.js" as Decision
 
 ColumnLayout {
     id: root
@@ -16,7 +17,7 @@ ColumnLayout {
     readonly property var widget: ({ink: function() { return root.theme.foreground; }})
     property bool leftHanded: false
     property bool expanded: false
-    readonly property bool confirmingHandoff: root.controller.isPendingHandoff(root.item)
+    readonly property bool confirmingDecision: root.controller.isPendingDecision(root.item)
     property bool linking: false
     spacing: theme.gap
     RowLayout {
@@ -115,12 +116,12 @@ ColumnLayout {
         }
     }
     ColumnLayout {
-        visible: root.confirmingHandoff && Intake.available(root.item, "handoff")
+        visible: root.confirmingDecision
         Layout.fillWidth: true
-        Miilo.TypeText { typography: root.theme.typography; color: root.theme.foreground; text: "Work may already be in flight. Stop or coordinate your existing work before handing this ticket to Factory."; Layout.fillWidth: true; wrapMode: Text.Wrap }
+        Miilo.TypeText { typography: root.theme.typography; color: root.theme.foreground; text: root.controller.message; Layout.fillWidth: true; wrapMode: Text.Wrap }
         RowLayout {
-            Controls.Action { objectName: "intakeConfirmHandoff"; context: root; text: "Confirm handoff"; enabled: !root.controller.busy && !root.controller.stale; onClicked: root.controller.confirmHandoff("manual") }
-            Controls.Action { context: root; text: "Cancel"; onClicked: root.controller.cancelHandoff() }
+            Controls.Action { objectName: "intakeConfirmDecision"; context: root; text: "Confirm " + Decision.name(root.controller.pendingDecision ? root.controller.pendingDecision.action : ""); enabled: !root.controller.busy && !root.controller.stale; onClicked: root.controller.confirmDecision("manual") }
+            Controls.Action { context: root; text: "Cancel"; onClicked: root.controller.cancelDecision() }
         }
     }
     Rectangle { Layout.fillWidth: true; Layout.topMargin: root.theme.gap; implicitHeight: 1; color: root.theme.line }

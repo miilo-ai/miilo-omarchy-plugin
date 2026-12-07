@@ -4,7 +4,7 @@ root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 scratch=$(mktemp -d /tmp/miilo-intake-qml.XXXXXX)
 trap 'rm -rf -- "$scratch"' EXIT
 mkdir -m 700 "$scratch/runtime" "$scratch/config"
-for fixture in Inbox Handoff; do
+for fixture in Inbox Handoff IntakeTransport; do
 cat > "$scratch/shell.qml" <<QML
 import Quickshell
 import "file:$root/tests/typography" as Tests
@@ -18,9 +18,9 @@ for pass in 0 1; do
     exit 1
   fi
   cat "$scratch/result"
-  if [[ $fixture == Inbox ]]; then sentinel=INBOX; else sentinel=HANDOFF; fi
+  case "$fixture" in Inbox) sentinel=INBOX;; Handoff) sentinel=HANDOFF;; IntakeTransport) sentinel=TRANSPORT;; esac
   rg -q "MIILO_${sentinel}_OK" "$scratch/result"
-  ! rg -q 'MIILO_INBOX_FAILED|MIILO_HANDOFF_FAILED|TypeError|ReferenceError|Cannot assign|Binding loop|recursive rearrange|Failed to load configuration|Failed to initialize QSettings' "$scratch/result"
+  ! rg -q 'MIILO_INBOX_FAILED|MIILO_HANDOFF_FAILED|MIILO_TRANSPORT_FAILED|TypeError|ReferenceError|Cannot assign|Binding loop|recursive rearrange|Failed to load configuration|Failed to initialize QSettings' "$scratch/result"
   test -f "$scratch/config/miilo-one/intake.ini"
 done
 done
