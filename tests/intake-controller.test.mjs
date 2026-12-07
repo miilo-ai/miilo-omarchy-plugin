@@ -5,7 +5,7 @@ import fixture from '../tools/lib/qml-controller-fixture.cjs';
 const root=path.resolve(import.meta.dirname,'..');
 const task=()=>({providerId:'synthetic',id:'task',title:'Synthetic task',revision:'one',health:'healthy',extensions:{'io.miilo.intake':{version:1,source:{connectionId:'test',externalId:'TASK-1',revision:'one'},workflowId:'test',synchronization:'not_required',decision:'pending',execution:'not_started'}},actions:[{id:'intake.accept',available:true,risk:'bounded',confirmation:'explicit'},{id:'intake.handoff',available:true,risk:'bounded',confirmation:'explicit'}]});
 function create(mode='click'){
- const result=fixture.controller(root);result.context.handoffConfirmation=mode;result.context.items=[task()];return result;
+ const result=fixture.controller(root);result.context.actionConfirmation=mode;result.context.items=[task()];return result;
 }
 test('authored controller applies confirmation to Accept and Handoff in every mode',()=>{
  for(const [action,confirmation]of [['accept','acceptance'],['handoff','handoff']])for(const mode of ['click','spoken','direct']){
@@ -39,4 +39,11 @@ test('authored controller supports explicit HTTP consent without extending it to
  c.receiveText('accept TASK-1','voice');assert.equal(calls.length,1);
  c.process.running=false;c.endpoint='http://factory.example:3711';assert.equal(c.allowUnencryptedHttp,false);
  c.retry();assert.equal(calls.length,1);
+});
+test('saved handoff-only preference never opts into broader direct actions',()=>{
+ const {context:c,calls}=fixture.controller(root);
+ c.handoffConfirmation='direct';c.items=[task()];
+ assert.equal(c.confirmationMode,'click');
+ c.receiveText('accept TASK-1','voice');
+ assert.equal(calls.length,0);assert.equal(c.pendingDecision.action,'accept');
 });

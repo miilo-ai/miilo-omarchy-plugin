@@ -20,8 +20,8 @@ Item {
     readonly property bool remoteHttp: (Endpoint.inspect(endpoint) || {}).remoteHttp === true
     readonly property string transportError: transport === "socket" ? "" : Endpoint.problem(endpoint, allowUnencryptedHttp)
     property alias speakArrivals: config.speakArrivals
-    property alias handoffConfirmation: config.handoffConfirmation
-    readonly property string confirmationMode: Decision.mode(config.handoffConfirmation)
+    property alias actionConfirmation: config.actionConfirmation
+    readonly property string confirmationMode: Decision.mode(config.actionConfirmation)
     property var pendingDecision: null
     signal decisionCompleted(string message)
     signal tasksArrived(int count)
@@ -47,7 +47,7 @@ Item {
         property string tokenFile: ""
         property string unencryptedHttpEndpoint: ""
         property bool speakArrivals: false
-        property string handoffConfirmation: "click"
+        property string actionConfirmation: "click"
         property string seen: "[]"
     }
     function setAllowUnencryptedHttp(allowed) { unencryptedHttpEndpoint = allowed ? endpoint.trim() : ""; }
@@ -144,7 +144,7 @@ Item {
     onTokenFileChanged: invalidateConnection()
     onUnencryptedHttpEndpointChanged: invalidateConnection()
     onActiveChanged: { if (active) refresh(); else cancelDecision(); }
-    onHandoffConfirmationChanged: cancelDecision()
+    onActionConfirmationChanged: cancelDecision()
     onStaleChanged: if (stale) cancelDecision()
     onItemsChanged: if (pendingDecision && !pendingItem()) cancelDecision()
     Process {

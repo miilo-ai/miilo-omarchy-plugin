@@ -35,7 +35,7 @@ Miilo.TypeText {
         context: root.context
         model: ["Click to confirm", "Spoken confirmation", "Direct action"]
         currentIndex: ["click", "spoken", "direct"].indexOf(root.controller.confirmationMode)
-        onActivated: root.controller.handoffConfirmation = ["click", "spoken", "direct"][currentIndex]
+        onActivated: root.controller.actionConfirmation = ["click", "spoken", "direct"][currentIndex]
         Accessible.name: "Action confirmation"
     }
     Miilo.TypeText {

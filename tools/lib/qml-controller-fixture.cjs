@@ -18,7 +18,7 @@ function methods(source){
 function controller(root){
  const folder=path.join(root,'ui/components/intake'),source=fs.readFileSync(path.join(folder,'InboxController.qml'),'utf8');
  const load=name=>{const ctx=vm.createContext({});vm.runInContext(fs.readFileSync(path.join(folder,name+'.js'),'utf8'),ctx);return ctx;};
- const calls=[],context=vm.createContext({Intake:load('IntakeState'),Decision:load('DecisionPolicy'),Endpoint:load('EndpointPolicy'),items:[],pendingDecision:null,stale:false,serial:0,connectionGeneration:0,commandArguments:[],retryArguments:[],mutating:false,message:'',error:'',active:false,transport:'socket',socketFile:'/synthetic/socket',endpoint:'https://factory.example',tokenFile:'/synthetic/token',unencryptedHttpEndpoint:'',handoffConfirmation:'click',confirmationExpiry:{restart(){}},refreshLater:{start(){}},decisionCompleted(){},tasksArrived(){}});
+ const calls=[],context=vm.createContext({Intake:load('IntakeState'),Decision:load('DecisionPolicy'),Endpoint:load('EndpointPolicy'),items:[],pendingDecision:null,stale:false,serial:0,connectionGeneration:0,commandArguments:[],retryArguments:[],mutating:false,message:'',error:'',active:false,transport:'socket',socketFile:'/synthetic/socket',endpoint:'https://factory.example',tokenFile:'/synthetic/token',unencryptedHttpEndpoint:'',actionConfirmation:'click',confirmationExpiry:{restart(){}},refreshLater:{start(){}},decisionCompleted(){},tasksArrived(){}});
  context.root=context;context.config=context;
  let running=false;
  context.process={};Object.defineProperty(context.process,'running',{get:()=>running,set:value=>{if(value&&!running)calls.push(Array.from(context.commandArguments));running=value;}});

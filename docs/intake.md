@@ -75,8 +75,10 @@ connect a model or execute an agent task.
 ## Action confirmation
 
 Choose **Settings → Intake → Action confirmation**. The selection is saved under
-`[Intake]` as `handoffConfirmation` in `miilo-one/intake.ini` within the user's
-configuration directory. The existing key is retained so upgrading preserves your choice:
+`[Intake]` as `actionConfirmation` in `miilo-one/intake.ini` within the user's
+configuration directory. This setting defaults to Click to confirm. The old
+`handoffConfirmation` preference is not read or imported: Direct action requires
+an explicit selection in this control.
 
 - `click` (**Click to confirm**, the default): a typed or dictated action stages
   the task; click **Confirm acceptance** or **Confirm handoff** in Inbox to proceed.

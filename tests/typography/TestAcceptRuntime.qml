@@ -8,7 +8,7 @@ Item {
         name:"MiiloAcceptRuntime";when:true
         onCompletedChanged:if(completed)console.log(qtest_results.failCount===0?"MIILO_INBOX_RUNTIME_OK":"MIILO_INBOX_RUNTIME_FAILED")
         function test_published_cli_accept_obeys_confirmation(){
-            controller.handoffConfirmation=Quickshell.env("MIILO_INTAKE_TEST_MODE");
+            controller.actionConfirmation=Quickshell.env("MIILO_INTAKE_TEST_MODE");
             controller.transport="socket";controller.socketFile=Quickshell.env("MIILO_INTAKE_TEST_SOCKET");controller.active=true;
             tryVerify(()=>!controller.stale&&controller.items.length===1,15000);
             const before=controller.serial;

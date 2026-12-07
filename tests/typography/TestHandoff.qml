@@ -10,7 +10,7 @@ Item {
     id: fixture
     width: 650; height: 900
     property string initialMode: ""
-    Component.onCompleted: initialMode = actualController.handoffConfirmation
+    Component.onCompleted: initialMode = actualController.actionConfirmation
     Owl.MiiloTypography { id: typography }
     QtObject { id: palette; function ink(name) { return name === "accent" ? "#7aa2f7" : name === "background" ? "#18202c" : "#b9d9ff" } }
     Miilo.InteractionTheme { id: fixtureTheme; widget: palette; typography: typography }
@@ -29,13 +29,13 @@ Item {
             actualController.invalidateConnection();
             voiceSession.armed = true; voiceSession.muted = false;
             actualController.transport = "socket";actualController.socketFile = "/synthetic/intake.sock";
-            actualController.handoffConfirmation = "click";
+            actualController.actionConfirmation = "click";
             actualController.items = [task()]; actualController.stale = false;
         }
         function cleanup() { console.log("HANDOFF_CASE", qtest_results.functionName, qtest_results.failed ? "FAILED" : "passed"); actualController.invalidateConnection(); wait(20); }
         function test_a_default_and_persistence() {
             compare(fixture.initialMode, Quickshell.env("MIILO_INTAKE_PERSIST_CHECK") === "1" ? "spoken" : "click");
-            actualController.handoffConfirmation = "invalid"; compare(actualController.confirmationMode, "click");
+            actualController.actionConfirmation = "invalid"; compare(actualController.confirmationMode, "click");
         }
         function test_click_blocks_transcript_dispatch_but_allows_button_confirmation() {
             const before = actualController.serial;
@@ -50,7 +50,7 @@ Item {
         }
 function test_accept_obeys_the_selected_confirmation_mode(){
     for(const mode of ["click","spoken","direct"]){
-        actualController.invalidateConnection();actualController.handoffConfirmation=mode;
+        actualController.invalidateConnection();actualController.actionConfirmation=mode;
         const item=task();item.actions=[{id:"intake.accept",available:true,risk:"bounded",confirmation:"explicit"}];
         actualController.items=[item];actualController.stale=false;
         const before=actualController.serial;
@@ -68,7 +68,7 @@ function test_accept_obeys_the_selected_confirmation_mode(){
     }
 }
 function test_confirmation_cannot_confirm_a_different_action(){
-    actualController.handoffConfirmation="spoken";
+    actualController.actionConfirmation="spoken";
     const item=task();item.actions.push({id:"intake.accept",available:true,risk:"bounded",confirmation:"explicit"});
     actualController.items=[item];const before=actualController.serial;
     actualController.receiveText("accept TASK-1","voice");
@@ -78,7 +78,7 @@ function test_confirmation_cannot_confirm_a_different_action(){
     actualController.receiveText("cancel acceptance","voice");compare(actualController.pendingDecision,null);
 }
         function test_spoken_requires_separate_turn_and_preserves_method() {
-            actualController.handoffConfirmation = "spoken";
+            actualController.actionConfirmation = "spoken";
             const before = actualController.serial;
             actualController.receiveText("handoff TASK-1 and confirm handoff", "voice"); compare(actualController.pendingDecision, null);
             actualController.receiveText("handoff TASK-1", "voice"); compare(actualController.serial, before);
@@ -89,14 +89,14 @@ function test_confirmation_cannot_confirm_a_different_action(){
             actualController.receiveText("confirm handoff TASK-1", "voice"); compare(actualController.serial, before + 1);
         }
         function test_spoken_mode_also_allows_an_explicit_typed_confirmation() {
-            actualController.handoffConfirmation = "spoken";
+            actualController.actionConfirmation = "spoken";
             const before = actualController.serial;
             actualController.receiveText("handoff TASK-1", "manual");
             actualController.receiveText("confirm handoff TASK-1", "manual"); compare(actualController.serial, before + 1);
             compare(actualController.commandArguments[actualController.commandArguments.length - 1], "manual");
         }
         function test_direct_queues_only_a_resolved_advertised_command() {
-            actualController.handoffConfirmation = "direct";
+            actualController.actionConfirmation = "direct";
             const before = actualController.serial;
             actualController.receiveText("do not hand TASK-1 to factory", "voice"); compare(actualController.serial, before);
             const duplicate = task(); duplicate.id = "other";
@@ -111,7 +111,7 @@ function test_confirmation_cannot_confirm_a_different_action(){
         }
         function test_modes_never_override_strong_or_unavailable_actions() {
             for (const mode of ["click", "spoken", "direct"]) {
-                actualController.handoffConfirmation = mode;
+                actualController.actionConfirmation = mode;
                 const unsupported = task(); unsupported.actions[0].confirmation = "strong";
                 actualController.items = [unsupported];
                 const before = actualController.serial;
@@ -121,7 +121,7 @@ function test_confirmation_cannot_confirm_a_different_action(){
             }
         }
         function test_revisions_expiry_cancel_and_settings_invalidate_confirmation() {
-            actualController.handoffConfirmation = "spoken";
+            actualController.actionConfirmation = "spoken";
             const before = actualController.serial;
             actualController.receiveText("handoff TASK-1", "voice");
             const revised = task(); revised.revision = "r2"; actualController.items = [revised];
@@ -132,9 +132,9 @@ function test_confirmation_cannot_confirm_a_different_action(){
             actualController.receiveText("confirm handoff", "voice"); compare(actualController.serial, before);
             actualController.receiveText("handoff TASK-1", "voice");
             actualController.receiveText("cancel handoff", "voice"); compare(actualController.pendingDecision, null);
-            actualController.receiveText("handoff TASK-1", "voice"); actualController.handoffConfirmation = "direct";
+            actualController.receiveText("handoff TASK-1", "voice"); actualController.actionConfirmation = "direct";
             compare(actualController.pendingDecision, null); compare(actualController.serial, before);
-            actualController.handoffConfirmation = "spoken"; actualController.receiveText("handoff TASK-1", "voice");
+            actualController.actionConfirmation = "spoken"; actualController.receiveText("handoff TASK-1", "voice");
             actualController.invalidateConnection(); compare(actualController.pendingDecision, null);
         }
         function test_settings_choice_writes_saved_configuration_and_uses_theme_controls() {
@@ -150,12 +150,12 @@ function test_confirmation_cannot_confirm_a_different_action(){
                 const captures = Quickshell.env("MIILO_HANDOFF_CAPTURE_DIR");
                 if (captures) grabImage(settings).save(captures + "/" + actualController.confirmationMode + ".png");
             }
-            actualController.handoffConfirmation = "spoken"; compare(choice.currentIndex, 1);
-            actualController.handoffConfirmation = "invalid"; compare(choice.currentIndex, 0);
+            actualController.actionConfirmation = "spoken"; compare(choice.currentIndex, 1);
+            actualController.actionConfirmation = "invalid"; compare(choice.currentIndex, 0);
             compare(choice.Accessible.name, "Action confirmation");
         }
         function test_muting_disarming_staleness_and_disappearance_clear_pending() {
-            actualController.handoffConfirmation = "spoken";
+            actualController.actionConfirmation = "spoken";
             const before = actualController.serial;
             actualController.receiveText("handoff TASK-1", "voice");
             voiceSession.muted = true; compare(actualController.pendingDecision, null);
@@ -179,20 +179,20 @@ function test_confirmation_cannot_confirm_a_different_action(){
             actualController.items = [revoked]; compare(actualController.pendingDecision, null);
             const before = actualController.serial;
             actualController.confirmDecision("manual"); compare(actualController.serial, before);
-            actualController.handoffConfirmation = "direct";
+            actualController.actionConfirmation = "direct";
             actualController.decide(task(), "handoff", "voice"); compare(actualController.serial, before);
         }
         function test_retry_retains_the_authorized_request_after_a_policy_change() {
-            actualController.handoffConfirmation = "direct";
+            actualController.actionConfirmation = "direct";
             actualController.receiveText("handoff TASK-1", "voice");
             const before = actualController.serial;
             const original = JSON.stringify(actualController.retryArguments);
             tryCompare(actualController, "busy", false);
-            actualController.handoffConfirmation = "click";
+            actualController.actionConfirmation = "click";
             actualController.retry();
             compare(actualController.serial, before);
             compare(JSON.stringify(actualController.commandArguments), original);
         }
-        function test_zz_persist_selected_mode() { actualController.handoffConfirmation = "spoken"; }
+        function test_zz_persist_selected_mode() { actualController.actionConfirmation = "spoken"; }
     }
 }
