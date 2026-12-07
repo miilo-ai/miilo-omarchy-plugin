@@ -24,11 +24,11 @@ Item {
         property string chosen: ""
         function refresh() {}
         function retry() {}
-        property var pendingHandoff: null
-        function isPendingHandoff(item) { return pendingHandoff !== null && item.id === pendingHandoff.id }
-        function cancelHandoff() { pendingHandoff = null }
-        function confirmHandoff() { chosen = "handoff"; pendingHandoff = null }
-        function decide(item,action) { if (action === "handoff") pendingHandoff = item; else chosen=action }
+        property var pendingDecision: null
+        function isPendingDecision(item) { return pendingDecision !== null && item.id === pendingDecision.id }
+        function cancelDecision() { pendingDecision = null }
+        function confirmDecision() { chosen = "handoff"; pendingDecision = null }
+        function decide(item,action) { if (action === "handoff") pendingDecision = Object.assign({action:action},item); else chosen=action }
     }
     Intake.InboxController { id: actualController; active: false }
     Intake.InboxPanel {id:panel;anchors.fill:parent;theme:theme;controller:controller}
@@ -54,7 +54,7 @@ Item {
             const owner = findChild(panel,"intakeOwnership");verify(owner !== null);verify(owner.visible);verify(owner.text.indexOf("Owner: You") >= 0);verify(owner.text.indexOf("In Review <b>literal</b>") >= 0);compare(owner.textFormat,Text.PlainText);
             const handoff = findChild(panel,"intakeHandoff");verify(handoff !== null);verify(handoff.visible);
             mouseClick(handoff);compare(controller.chosen,"");
-            const confirm = findChild(panel,"intakeConfirmHandoff");verify(confirm !== null);verify(confirm.visible);
+            const confirm = findChild(panel,"intakeConfirmDecision");verify(confirm !== null);verify(confirm.visible);
             mouseClick(confirm);compare(controller.chosen,"handoff");
             controller.chosen = "";
             mouseClick(findChild(panel,"intakeDetails"));

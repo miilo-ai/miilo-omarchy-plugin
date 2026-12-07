@@ -3,7 +3,8 @@ import QtCore
 import Quickshell
 import Quickshell.Io
 import "IntakeState.js" as Intake
-import "HandoffPolicy.js" as Handoff
+import "DecisionPolicy.js" as Decision
+import "EndpointPolicy.js" as Endpoint
 
 Item {
     id: root
@@ -14,10 +15,14 @@ Item {
     property alias socketFile: config.socketFile
     property alias endpoint: config.endpoint
     property alias tokenFile: config.tokenFile
+    property alias unencryptedHttpEndpoint: config.unencryptedHttpEndpoint
+    readonly property bool allowUnencryptedHttp: endpoint.trim() !== "" && unencryptedHttpEndpoint === endpoint.trim()
+    readonly property bool remoteHttp: (Endpoint.inspect(endpoint) || {}).remoteHttp === true
+    readonly property string transportError: transport === "socket" ? "" : Endpoint.problem(endpoint, allowUnencryptedHttp)
     property alias speakArrivals: config.speakArrivals
     property alias handoffConfirmation: config.handoffConfirmation
-    readonly property string handoffMode: Handoff.mode(config.handoffConfirmation)
-    property var pendingHandoff: null
+    readonly property string confirmationMode: Decision.mode(config.handoffConfirmation)
+    property var pendingDecision: null
     signal decisionCompleted(string message)
     signal tasksArrived(int count)
     property var items: []
@@ -40,47 +45,55 @@ Item {
         property string socketFile: ""
         property string endpoint: ""
         property string tokenFile: ""
+        property string unencryptedHttpEndpoint: ""
         property bool speakArrivals: false
         property string handoffConfirmation: "click"
         property string seen: "[]"
     }
+    function setAllowUnencryptedHttp(allowed) { unencryptedHttpEndpoint = allowed ? endpoint.trim() : ""; }
+    function startRequest() {
+        if (transportError) { error = transportError; stale = true; return; }
+        process.requestGeneration = connectionGeneration; process.running = true;
+    }
     function refresh() {
         if (!configured || busy) return;
-        mutating = false; commandArguments = ["list"]; process.requestGeneration = connectionGeneration; process.running = true;
+        mutating = false; commandArguments = ["list"]; startRequest();
     }
     function feedback(text) { message = text; decisionCompleted(text); }
-    function cancelHandoff() { pendingHandoff = null; }
+    function cancelDecision() { pendingDecision = null; }
     function pendingItem() {
-        const item = Handoff.current(pendingHandoff, items, handoffMode, Date.now());
-        return item && Intake.available(item, "handoff") && Intake.activeItem(item) ? item : null;
+        const item = Decision.current(pendingDecision, items, confirmationMode, Date.now());
+        return item && Intake.available(item, pendingDecision.action) && Intake.activeItem(item) ? item : null;
     }
-    function isPendingHandoff(item) { return pendingItem() !== null && Handoff.sameItem(pendingHandoff.item, item); }
-    function requestHandoff(item, method) {
+    function isPendingDecision(item) { return pendingItem() !== null && Decision.sameItem(pendingDecision.item, item); }
+    function requestDecision(item, action, method, workUrl) {
         if (busy || stale) return;
-        item = items.find(current => Handoff.sameItem(current, item));
-        if (!item || !Intake.available(item, "handoff") || !Intake.activeItem(item)) return;
-        cancelHandoff();
-        if (handoffMode === "direct") { queueDecision(item, "handoff", method); return; }
-        pendingHandoff = { item: JSON.parse(JSON.stringify(item)), mode: handoffMode, expiresAt: Date.now() + 60000 };
+        item = items.find(current => Decision.sameItem(current, item));
+        if (!item || !Intake.available(item, action) || !Intake.activeItem(item)) return;
+        cancelDecision();
+        if (confirmationMode === "direct") { queueDecision(item, action, method, workUrl); return; }
+        pendingDecision = { item: JSON.parse(JSON.stringify(item)), action: action, workUrl: workUrl || "", mode: confirmationMode, expiresAt: Date.now() + 60000 };
         confirmationExpiry.restart();
         const task = Intake.details(item).source.externalId;
-        feedback(handoffMode === "spoken" ? "Hand " + task + " to Factory? Say confirm handoff " + task + ", or cancel handoff." : "Review " + task + " in Inbox and choose Confirm handoff.");
+        feedback(Decision.prompt(action, task, confirmationMode));
     }
-    function confirmHandoff(method) {
+    function confirmDecision(method) {
         const item = pendingItem();
-        if (busy || stale || !item || (method !== "manual" && !(["voice", "typed"].includes(method) && handoffMode === "spoken"))) return;
-        cancelHandoff();
-        queueDecision(item, "handoff", method);
+        if (busy || stale || !item || (method !== "manual" && !(["voice", "typed"].includes(method) && confirmationMode === "spoken"))) return;
+        const action = pendingDecision.action, workUrl = pendingDecision.workUrl;
+        cancelDecision();
+        queueDecision(item, action, method, workUrl);
     }
     function receiveText(text, method) {
-        const confirmation = Handoff.reply(text);
+        const confirmation = Decision.reply(text);
         if (confirmation) {
             const item = pendingItem();
-            if (!item) { cancelHandoff(); feedback("No handoff is waiting for confirmation."); return true; }
-            if (confirmation.target && !Intake.resolve("handoff " + confirmation.target, [item]).item) { feedback("That is not the task waiting for confirmation."); return true; }
-            if (confirmation.action === "cancel") { cancelHandoff(); feedback("Handoff cancelled."); }
-            else if (handoffMode === "spoken") confirmHandoff(method === "voice" ? "voice" : "typed");
-            else feedback("Choose Confirm handoff in Inbox.");
+            if (!item) { cancelDecision(); feedback("No action is waiting for confirmation."); return true; }
+            if (confirmation.decision !== pendingDecision.action) { feedback("That confirmation is for a different action."); return true; }
+            if (confirmation.target && !Intake.resolve(pendingDecision.action + " " + confirmation.target, [item]).item) { feedback("That is not the task waiting for confirmation."); return true; }
+            if (confirmation.action === "cancel") { cancelDecision(); feedback("Action cancelled."); }
+            else if (confirmationMode === "spoken") confirmDecision(method === "voice" ? "voice" : "typed");
+            else feedback("Choose Confirm " + Decision.name(pendingDecision.action) + " in Inbox.");
             return true;
         }
         const value = Intake.resolve(text, items);
@@ -104,7 +117,7 @@ Item {
         if (count) tasksArrived(count);
     }
     function decide(item, action, method, workUrl) {
-        if (action === "handoff") requestHandoff(item, method || "manual");
+        if (["accept", "handoff"].includes(action) || (Intake.advertised(item, action) || {}).confirmation === "explicit") requestDecision(item, action, method || "manual", workUrl);
         else queueDecision(item, action, method, workUrl);
     }
     function queueDecision(item, action, method, workUrl) {
@@ -114,14 +127,14 @@ Item {
         try {
             commandArguments = Intake.command(item, action, id, now.toISOString(), new Date(now.getTime() + 4 * 3600000).toISOString(), workUrl);
             commandArguments = commandArguments.concat(["--method", method === "voice" ? "voice" : "manual"]);
-            retryArguments = commandArguments.slice(); mutating = true; error = ""; process.requestGeneration = connectionGeneration; process.running = true;
+            retryArguments = commandArguments.slice(); mutating = true; error = ""; startRequest();
         } catch (_) { error = "Action unavailable. Refresh the inbox."; }
     }
     function retry() {
-        if (!busy && retryArguments.length) { commandArguments = retryArguments.slice(); mutating = true; process.requestGeneration = connectionGeneration; process.running = true; }
+        if (!busy && retryArguments.length) { commandArguments = retryArguments.slice(); mutating = true; startRequest(); }
     }
     function invalidateConnection() {
-        connectionGeneration++; items = []; cursor = ""; stale = true; retryArguments = []; cancelHandoff(); message = "";
+        connectionGeneration++; items = []; cursor = ""; stale = true; retryArguments = []; cancelDecision(); message = "";
         process.running = false;
         if (active) Qt.callLater(refresh);
     }
@@ -129,12 +142,13 @@ Item {
     onSocketFileChanged: invalidateConnection()
     onEndpointChanged: invalidateConnection()
     onTokenFileChanged: invalidateConnection()
-    onActiveChanged: { if (active) refresh(); else cancelHandoff(); }
-    onHandoffConfirmationChanged: cancelHandoff()
-    onStaleChanged: if (stale) cancelHandoff()
-    onItemsChanged: if (pendingHandoff && !pendingItem()) cancelHandoff()
+    onUnencryptedHttpEndpointChanged: invalidateConnection()
+    onActiveChanged: { if (active) refresh(); else cancelDecision(); }
+    onHandoffConfirmationChanged: cancelDecision()
+    onStaleChanged: if (stale) cancelDecision()
+    onItemsChanged: if (pendingDecision && !pendingItem()) cancelDecision()
     Process {
-        id: process
+        id: process; objectName: "intakeRequest"
         property int requestGeneration: -1
         command: ["env", "PATH=" + Quickshell.env("HOME") + "/.local/bin:" + Quickshell.env("PATH"), root.program, "--json"].concat(root.transport === "socket" ? ["--socket", root.socketFile] : ["--endpoint", root.endpoint, "--token-file", root.tokenFile]).concat(["inbox"]).concat(root.commandArguments)
         stdout: StdioCollector { id: reply }
@@ -159,7 +173,7 @@ Item {
             }
         }
     }
-    Timer { id: confirmationExpiry; interval: 60000; onTriggered: root.cancelHandoff() }
+    Timer { id: confirmationExpiry; interval: 60000; onTriggered: root.cancelDecision() }
     Timer { id: refreshLater; interval: 20; onTriggered: root.refresh() }
     Timer { interval: 15000; running: root.active && root.configured; repeat: true; onTriggered: root.refresh() }
     Timer { interval: 35000; running: process.running; onTriggered: { process.signal(15); root.stale = true; } }

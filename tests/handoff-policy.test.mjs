@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 const policy = vm.createContext({});
-vm.runInContext(readFileSync(new URL('../ui/components/intake/HandoffPolicy.js', import.meta.url), 'utf8'), policy);
+vm.runInContext(readFileSync(new URL('../ui/components/intake/DecisionPolicy.js', import.meta.url), 'utf8'), policy);
 const item = { providerId:'custom', id:'task', revision:'r1', extensions:{'io.miilo.intake':{workflowId:'project', source:{connectionId:'source', externalId:'TASK-1', revision:'source-r1'}}} };
 test('missing and invalid configuration uses click confirmation without enabling direct handoff', () => {
   for (const value of [undefined, null, '', 'Direct', 'unknown', true, 1]) assert.equal(policy.mode(value), 'click');
